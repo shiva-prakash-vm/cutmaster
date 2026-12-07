@@ -1,0 +1,241 @@
+#!/usr/bin/env python3
+"""Shared helpers for the long-form YouTube FFmpeg pipeline."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import re
+import subprocess
+import sys
+from pathlib import Path
+from typing import Any
+
+
+def load_config(path: str | Path) -> dict[str, Any]:
+    path = Path(path).expanduser().resolve()
+    with path.open(encoding="utf-8") as handle:
+        cfg = json.load(handle)
+    cfg["_config_path"] = path
+    return cfg
+
+
+def resolve_path(value: str | Path) -> Path:
+    path = Path(value).expanduser()
+    if not path.is_absolute():
+        path = Path.cwd() / path
+    return path
+
+
+def work_dir(cfg: dict[str, Any]) -> Path:
+    path = resolve_path(cfg.get("work_dir", "build"))
+    path.mkdir(parents=True, exist_ok=True)
+    return path
+
+
+def out_dir(cfg: dict[str, Any]) -> Path:
+    path = resolve_path(cfg.get("out_dir", "out"))
+    path.mkdir(parents=True, exist_ok=True)
+    return path
+
+
+def output_name(cfg: dict[str, Any]) -> str:
+    return str(cfg.get("output_name", "episode"))
+
+
+def fps(cfg: dict[str, Any]) -> int:
+    return int(cfg.get("fps", 24))
+
+
+def frame_size(cfg: dict[str, Any]) -> tuple[int, int]:
+    return int(cfg.get("width", 1920)), int(cfg.get("height", 1080))
+
+
+def frames(seconds: float, rate: int) -> int:
+    return int(round(seconds * rate))
+
+
+def run(cmd: list[str], *, check: bool = True, capture: bool = False) -> subprocess.CompletedProcess:
+    kw: dict[str, Any] = {}
+    if capture:
+        kw["stdout"] = subprocess.PIPE
+        kw["stderr"] = subprocess.PIPE
+        kw["text"] = True
+    result = subprocess.run(cmd, **kw)
+    if check and result.returncode != 0:
+        if capture and result.stderr:
+            sys.stderr.write(result.stderr[-4000:])
+        raise SystemExit(f"command failed ({result.returncode}): {' '.join(cmd[:8])}")
+    return result
+
+
+def ffprobe_duration(path: Path) -> float:
+    result = run(
+        [
+            "ffprobe",
+            "-v",
+            "error",
+            "-show_entries",
+            "format=duration",
+            "-of",
+            "csv=p=0",
+            str(path),
+        ],
+        capture=True,
+    )
+    return float(result.stdout.strip())
+
+
+def ffprobe_frame_count(path: Path) -> int:
+    result = run(
+        [
+            "ffprobe",
+            "-v",
+            "error",
+            "-count_frames",
+            "-select_streams",
+            "v:0",
+            "-show_entries",
+            "stream=nb_read_frames",
+            "-of",
+            "csv=p=0",
+            str(path),
+        ],
+        capture=True,
+    )
+    return int(result.stdout.strip())
+
+
+def extract_json_blob(text: str) -> dict[str, Any]:
+    match = re.search(r"\{[\s\S]*\}", text)
+    if not match:
+        raise ValueError("no JSON object found in process output")
+    return json.loads(match.group(0))
+
+
+def add_config_argument(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument(
+        "--config",
+        required=True,
+        help="Path to the episode JSON config (see scripts/example_config.json)",
+    )
+
+
+def narration_path(cfg: dict[str, Any]) -> Path:
+    if "narration" not in cfg:
+        raise SystemExit("config is missing 'narration'")
+    return resolve_path(cfg["narration"])
+
+
+def script_path(cfg: dict[str, Any]) -> Path | None:
+    if not cfg.get("script"):
+        return None
+    return resolve_path(cfg["script"])
+
+
+def alignment_path(cfg: dict[str, Any], override: str | None = None) -> Path:
+    if override:
+        return resolve_path(override)
+    return work_dir(cfg) / "alignment.json"
+
+
+def rms_envelope(audio: Path, hop: float = 0.01) -> list[float]:
+    """Return per-hop RMS in dBFS for a mono downmix of *audio*."""
+    proc = subprocess.run(
+        [
+            "ffmpeg",
+            "-v",
+            "error",
+            "-i",
+            str(audio),
+            "-ac",
+            "1",
+            "-ar",
+            "100",
+            "-f",
+            "s16le",
+            "-",
+        ],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        check=False,
+    )
+    if proc.returncode != 0:
+        sys.stderr.write(proc.stderr[-4000:].decode("utf-8", "replace"))
+        raise SystemExit("ffmpeg failed while measuring RMS")
+    data = proc.stdout
+    samples = memoryview(data).cast("h")
+    # 100 Hz sample rate and hop 0.01 s => 1 sample per hop.
+    hop_samples = max(1, int(round(100 * hop)))
+    out: list[float] = []
+    for i in range(0, len(samples), hop_samples):
+        chunk = samples[i : i + hop_samples]
+        if not chunk:
+            break
+        acc = 0.0
+        for value in chunk:
+            acc += float(value) * float(value)
+        mean = acc / len(chunk)
+        if mean <= 1e-12:
+            out.append(-96.0)
+        else:
+            # 20 * log10(rms / 32768)
+            out.append(20.0 * math.log10(math.sqrt(mean) / 32768.0))
+    return out
+
+
+def silence_runs(
+    db: list[float], threshold: float = -38.0, min_frames: int = 8, hop: float = 0.01
+) -> list[tuple[float, float, float]]:
+    """Return (mid, start, end) for silence runs at least *min_frames* hops long."""
+    out: list[tuple[float, float, float]] = []
+    i = 0
+    n = len(db)
+    while i < n:
+        if db[i] <= threshold:
+            k = i
+            while k < n and db[k] <= threshold:
+                k += 1
+            if k - i >= min_frames:
+                start = i * hop
+                end = k * hop
+                out.append(((start + end) / 2.0, start, end))
+            i = k
+        else:
+            i += 1
+    return out
+
+
+def snap_onset(db: list[float], t: float, threshold: float = -38.0, hop: float = 0.01, window: float = 0.6) -> float:
+    i = int(round(t / hop))
+    i = max(0, min(i, len(db) - 1))
+    limit = int(window / hop)
+    j = i
+    while j > 0 and db[j - 1] > threshold and i - j < limit:
+        j -= 1
+    if db[j] <= threshold:
+        k = j
+        while k < len(db) - 1 and db[k] <= threshold and k - j < limit:
+            k += 1
+        j = k
+    return j * hop
+
+
+def snap_offset_before(db: list[float], t: float, threshold: float = -38.0, hop: float = 0.01) -> float:
+    j = int(round(t / hop)) - 1
+    j = min(j, len(db) - 1)
+    while j > 0 and db[j] <= threshold:
+        j -= 1
+    return (j + 1) * hop
+
+
+def read_script_lines(path: Path) -> list[str]:
+    lines = [line.rstrip("\n") for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+    return lines
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="Shared helpers for the editing pipeline (import only).")
+    parser.parse_args()
+    print("import scripts.common from the other pipeline scripts")
