@@ -2,7 +2,7 @@
 
 A Grok Bot template and a standalone FFmpeg pipeline for long-form YouTube episodes.
 
-![A dark editing timeline: an uncut narration waveform as the clock, presenter and graphic clips on the video track, and short captions on the beat.](assets/timeline-hero.png)
+![A macOS-style editing window on a dark background: an uncut narration waveform as the clock, presenter and graphic clips on the video track, and short captions on the beat.](assets/timeline-hero.png)
 
 ![An animated pass along that timeline. The playhead moves, a caption appears at each cut, and the delivery checks light up at the end.](assets/timeline-loop.gif)
 
@@ -24,7 +24,7 @@ Give it a brief, a script, a narration track, presenter takes, and animation or 
 5. Write a 720p review proxy and an upload encode (crf 19, maxrate 8M).
 6. Generate an SRT from the alignment.
 
-![A three-row diagram: script, narration, presenter and graphics in; Align, EDL, Render, Loudnorm and QC; then the master, 720p proxy, upload encode, captions and QC report out.](assets/pipeline.png)
+![A three-row diagram in a macOS-style window: script, narration, presenter and graphics in; Align, Edit list, Render, Loudness and QC; then the master, 720p proxy, upload encode, captions and QC report out.](assets/pipeline.png)
 
 ## Invisible cuts
 
@@ -47,6 +47,7 @@ scripts/                          Standalone FFmpeg + Python pipeline
   qc.py                           freezedetect, loudness, black frames
   readme_assets.py                Rebuild the README images
 assets/                           Synthetic README visuals (no episode footage)
+  src/                            HTML/CSS sources and the build script for those visuals
 LICENSE                           MIT
 ```
 
@@ -61,10 +62,11 @@ For alignment only, also install `openai-whisper` (and `numpy`, already a Whispe
 pip install openai-whisper
 ```
 
-To rebuild the README images, you also need Pillow (`pip install Pillow`) and FFmpeg, then:
+The README images are rendered from the HTML in `assets/src/` with headless Chrome. To rebuild them you need Playwright (`pip install playwright`), Google Chrome or Chromium, FFmpeg, and the free [Inter](https://rsms.me/inter/) font installed, then:
 
 ```
-python scripts/readme_assets.py
+python assets/src/build.py            # or: python scripts/readme_assets.py
+python assets/src/build.py --only png # stills only
 ```
 
 ## Use it in Grok Bot
