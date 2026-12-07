@@ -17,9 +17,14 @@
 *.jpg
 *.jpeg
 *.png
+*.gif
 *.npy
 out/
 src/
+
+# README images (keep these)
+!/assets/
+!/assets/**
 
 # Build and Python
 build/

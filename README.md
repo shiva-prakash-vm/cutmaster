@@ -2,6 +2,10 @@
 
 A Grok Bot template and a standalone FFmpeg pipeline for long-form YouTube episodes.
 
+![A dark editing timeline: an uncut narration waveform as the clock, presenter and graphic clips on the video track, and short captions on the beat.](assets/timeline-hero.png)
+
+![An animated pass along that timeline. The playhead moves, a caption appears at each cut, and the delivery checks light up at the end.](assets/timeline-loop.gif)
+
 The bot is a veteran long-form editor. It thinks in cuts, follows the narration, and does not present work until it has been checked. Its non-negotiable laws:
 
 - **Story is king.** Every frame has to earn its place.
@@ -20,6 +24,14 @@ Give it a brief, a script, a narration track, presenter takes, and animation or 
 5. Write a 720p review proxy and an upload encode (crf 19, maxrate 8M).
 6. Generate an SRT from the alignment.
 
+![A three-row diagram: script, narration, presenter and graphics in; Align, EDL, Render, Loudnorm and QC; then the master, 720p proxy, upload encode, captions and QC report out.](assets/pipeline.png)
+
+## Invisible cuts
+
+No two consecutive presenter shots may share both camera family (front or side) and framing (wide or tight). That is what keeps a join from jumping.
+
+![Left: two front-wide shots in a row, marked as a jump cut. Right: front-wide, then side-wide, then front-tight, which passes the adjacency rule.](assets/adjacency.png)
+
 ## Repository layout
 
 ```
@@ -33,6 +45,8 @@ scripts/                          Standalone FFmpeg + Python pipeline
   render.py                       Segments, master, proxy, upload encode
   make_srt.py                     Captions from the alignment
   qc.py                           freezedetect, loudness, black frames
+  readme_assets.py                Rebuild the README images
+assets/                           Synthetic README visuals (no episode footage)
 LICENSE                           MIT
 ```
 
@@ -45,6 +59,12 @@ For alignment only, also install `openai-whisper` (and `numpy`, already a Whispe
 
 ```
 pip install openai-whisper
+```
+
+To rebuild the README images, you also need Pillow (`pip install Pillow`) and FFmpeg, then:
+
+```
+python scripts/readme_assets.py
 ```
 
 ## Use it in Grok Bot
@@ -82,7 +102,7 @@ Outputs land in `out/`:
 - `<name>_upload.mp4` — crf 19, maxrate 8M, audio copied
 - `<name>.srt`
 
-Do not commit media. `src/`, `out/`, and common media extensions are gitignored.
+Do not commit media. `src/`, `out/`, and common media extensions are gitignored. The images in `assets/` are the exception: they are synthetic diagrams, not episode footage.
 
 ## License
 
