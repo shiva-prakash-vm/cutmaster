@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Build an SRT file from a Whisper alignment (or from the script timings in it).
 
 Long lines are split at sentence boundaries, preferably on a pause in the
@@ -15,8 +14,7 @@ import textwrap
 from pathlib import Path
 from typing import Any
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import (
+from .common import (
     add_config_argument,
     alignment_path,
     load_config,
@@ -89,8 +87,9 @@ def load_lines(path: Path) -> list[dict[str, Any]]:
     return data.get("lines") or []
 
 
-def main() -> None:
+def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(
+        prog="python -m cutmaster captions",
         description="Generate an SRT from alignment.json, splitting long lines on pauses."
     )
     add_config_argument(parser)
@@ -98,12 +97,12 @@ def main() -> None:
     parser.add_argument("--output", help="Destination .srt path (default: out/<name>.srt)")
     parser.add_argument("--width", type=int, default=42, help="Preferred caption line width (default: 42)")
     parser.add_argument("--threshold", type=float, default=-38.0, help="Silence threshold in dBFS (default: -38)")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
 
     cfg = load_config(args.config)
     align = alignment_path(cfg, args.alignment)
     if not align.exists():
-        raise SystemExit(f"alignment not found: {align} (run align.py first)")
+        raise SystemExit(f"alignment not found: {align} (run `python -m cutmaster align` first)")
     rows = load_lines(align)
     if not rows:
         raise SystemExit(f"no lines in {align}")
@@ -129,6 +128,3 @@ def main() -> None:
             handle.write(f"{n}\n{fmt(start)} --> {fmt(max(end, start + 0.6))}\n{wrap_cue(text, args.width)}\n\n")
     print(f"wrote {dest} ({len(cues)} cues)")
 
-
-if __name__ == "__main__":
-    main()

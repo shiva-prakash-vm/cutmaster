@@ -1,111 +1,117 @@
-# Veteran YouTube Editor
+<h1 align="center">cutmaster</h1>
 
-A Grok Bot template and a standalone FFmpeg pipeline for long-form YouTube episodes.
+<p align="center">
+  Turn a voiceover, presenter takes and graphics into a finished, checked YouTube episode.
+</p>
 
-![A macOS-style editing window on a dark background: an uncut narration waveform as the clock, presenter and graphic clips on the video track, and short captions on the beat.](assets/timeline-hero.png)
+<p align="center">
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue.svg"></a>
+  <img alt="Python 3.10+" src="https://img.shields.io/badge/python-3.10%2B-blue.svg">
+  <img alt="FFmpeg" src="https://img.shields.io/badge/FFmpeg-required-007808.svg">
+</p>
 
-![An animated pass along that timeline. The playhead moves, a caption appears at each cut, and the delivery checks light up at the end.](assets/timeline-loop.gif)
+<p align="center">
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#how-it-works">How it works</a> ·
+  <a href="#use-it-as-a-grok-bot">Use with Grok Bot</a> ·
+  <a href="docs/how-it-works.md">Docs</a>
+</p>
 
-The bot is a veteran long-form editor. It thinks in cuts, follows the narration, and does not present work until it has been checked. Its non-negotiable laws:
+<p align="center">
+  <img src=".github/assets/hero.png" width="820" alt="A macOS-style editing window: an uncut narration waveform as the clock, presenter and graphic clips on the video track, and short captions on the beat.">
+</p>
 
-- **Story is king.** Every frame has to earn its place.
-- **Audio leads, visuals follow.** The narration is the master track. Do not cut, retime, or rewrite it unless the brief says to.
-- **Invisible cuts.** Change camera family or framing between adjacent presenter shots so the join does not jump.
-- **Verify before presenting.** Probe the sources, quality-check the master, and confirm every review note on real frames.
+## Why cutmaster
 
-Give it a brief, a script, a narration track, presenter takes, and animation or B-roll clips. It returns a quality-checked MP4, an SRT, and an edit sheet.
+- **The narration is the clock.** It is never cut or retimed. Graphics and presenter shots are placed around it.
+- **No jump cuts.** Every edit list is checked against one rule before anything renders.
+- **Checked before you see it.** Duration, freezes, black frames and loudness are verified on the finished file.
+- **Plain files.** A JSON config in; an MP4, a review proxy, an upload encode and an SRT out. It is FFmpeg underneath.
 
-## What the pipeline does
+## Quick start
 
-1. Align the voiceover to the script with Whisper (word timestamps, snapped to speech edges).
-2. Build an EDL that places animation clips on their script beats and fills the rest with presenter coverage, enforcing the camera-family × framing adjacency rule.
-3. Render 1920×1080 segments, concatenate them, mux the narration, and loudnorm to −14 LUFS (true peak ≤ −1 dBTP).
-4. Quality-check duration, freeze frames, black frames, and loudness.
-5. Write a 720p review proxy and an upload encode (crf 19, maxrate 8M).
-6. Generate an SRT from the alignment.
+You need Python 3.10+ and [FFmpeg](https://ffmpeg.org/download.html) on your `PATH`.
 
-![A three-row diagram in a macOS-style window: script, narration, presenter and graphics in; Align, Edit list, Render, Loudness and QC; then the master, 720p proxy, upload encode, captions and QC report out.](assets/pipeline.png)
+```bash
+# 1. Install
+git clone https://github.com/shiva-prakash-vm/cutmaster.git && cd cutmaster
+pip install -e .
+
+# 2. Generate a tiny synthetic episode (made with FFmpeg, nothing to download)
+python examples/make_demo.py
+
+# 3. Run the whole pipeline
+python -m cutmaster all --config examples/demo/config.json
+```
+
+Step 3 writes `demo_master.mp4`, `demo_proxy.mp4`, `demo_upload.mp4` and `demo.srt` to `examples/demo/out/`, then prints `QC passed`. To use your own footage, copy `examples/config.example.json` and point it at your files. See [Configuration](#configuration).
+
+<p align="center">
+  <img src=".github/assets/demo.gif" width="820" alt="An animated pass along the timeline: the playhead moves, a caption appears at each cut, and the delivery checks light up at the end.">
+</p>
+
+## How it works
+
+<p align="center">
+  <img src=".github/assets/pipeline.png" width="640" alt="Inputs (script, narration, presenter, graphics) flow through Align, Edit list, Render, Loudness and QC to the deliverables.">
+</p>
+
+Each step is one command. `all` runs them in order.
+
+1. **`align`** measures the narration with Whisper and maps each script line to word times.
+2. **`edl`** places graphics on their beats, fills the rest with presenter shots, and checks the cut rules.
+3. **`render`** encodes 1080p segments, joins them, mixes in the narration at −14 LUFS, and writes the master, a 720p proxy and an upload encode.
+4. **`captions`** writes an SRT from the alignment.
+5. **`qc`** checks duration, freezes, black frames and loudness, and fails loudly if anything is off.
+
+More detail is in [docs/how-it-works.md](docs/how-it-works.md).
 
 ## Invisible cuts
 
 No two consecutive presenter shots may share both camera family (front or side) and framing (wide or tight). That is what keeps a join from jumping.
 
-![Left: two front-wide shots in a row, marked as a jump cut. Right: front-wide, then side-wide, then front-tight, which passes the adjacency rule.](assets/adjacency.png)
+<p align="center">
+  <img src=".github/assets/adjacency.png" width="640" alt="Left: two front-wide shots in a row, a jump cut. Right: front-wide, side-wide, then front-tight, which passes the rule.">
+</p>
 
-## Repository layout
+## Use it as a Grok Bot
 
-```
-bot/profile.json                  Bot name and description
-skills/getting-started/SKILL.md   First-chat setup for a new channel
-skills/youtube-longform-edit/SKILL.md   End-to-end editing workflow
-scripts/                          Standalone FFmpeg + Python pipeline
-  example_config.json
-  align.py                        Whisper alignment
-  edl.py                          EDL + adjacency checks
-  render.py                       Segments, master, proxy, upload encode
-  make_srt.py                     Captions from the alignment
-  qc.py                           freezedetect, loudness, black frames
-  readme_assets.py                Rebuild the README images
-assets/                           Synthetic README visuals (no episode footage)
-  src/                            HTML/CSS sources and the build script for those visuals
-LICENSE                           MIT
-```
+`grok-bot/` holds a ready-made editor persona and two skills: one to onboard a channel, one to run the edit end to end.
+
+1. Create a Grok Bot and paste in the persona from `grok-bot/profile.json`.
+2. Add the skills in `grok-bot/skills/` (`getting-started` and `youtube-longform-edit`).
+3. Make sure `cutmaster` is installed on the machine where the bot works.
+4. Start a chat. The bot asks about your channel, then cuts episodes with the pipeline above.
+
+Details: [docs/grok-bot.md](docs/grok-bot.md).
+
+## Configuration
+
+One JSON file describes an episode. The keys you will touch most:
+
+| Key | Default | What it does |
+| --- | --- | --- |
+| `narration` | required | The master audio track. Never cut or retimed. |
+| `script` | none | Plain text, one beat per line. Used for alignment and captions. |
+| `clips` | required | Your source clips, each tagged `presenter` or `animation`. Presenter clips also get a `family` and `framing`. |
+| `cuts` | required | The edit list: a start time, a clip, and an in-point for each cut. |
+| `width`, `height`, `fps` | 1920, 1080, 24 | Output frame size and rate. |
+| `loudness_i`, `loudness_tp` | −14, −1.0 | Target loudness (LUFS) and true-peak ceiling (dBTP). |
+
+Relative paths resolve from the folder that holds the config. Every key is documented in [docs/configuration.md](docs/configuration.md), and a full example is in [examples/config.example.json](examples/config.example.json).
 
 ## Requirements
 
-- FFmpeg (with `libx264`, `loudnorm`, `freezedetect`, and `blackdetect`)
-- Python 3
+- Python 3.10 or newer
+- FFmpeg with `libx264`, `loudnorm`, `freezedetect` and `blackdetect` (a standard build has them)
+- Optional, for `align` only: `pip install -e ".[align]"` to add [Whisper](https://github.com/openai/whisper)
 
-For alignment only, also install `openai-whisper` (and `numpy`, already a Whisper dependency):
+The synthetic demo skips Whisper, so you can try everything else without it.
 
-```
-pip install openai-whisper
-```
+## Contributing
 
-The README images are rendered from the HTML in `assets/src/` with headless Chrome. To rebuild them you need Playwright (`pip install playwright`), Google Chrome or Chromium, FFmpeg, and the free [Inter](https://rsms.me/inter/) font installed, then:
-
-```
-python assets/src/build.py            # or: python scripts/readme_assets.py
-python assets/src/build.py --only png # stills only
-```
-
-## Use it in Grok Bot
-
-1. Create a new Grok Bot.
-2. Give it the persona in `bot/profile.json` (or paste the description).
-3. Add the two skills from `skills/`: copy each folder's `SKILL.md` into the bot as a skill of the same name (`getting-started` and `youtube-longform-edit`).
-4. Start a chat. The bot will ask about the channel, style, and delivery specs, then cut episodes with the long-form skill.
-
-The scripts in this repo are what the skill expects to run (`edl.py`, `render.py`, `make_srt.py`, plus alignment and QC). Keep them on the machine that does the edit, or copy them into the episode work folder.
-
-## Run the scripts standalone
-
-Work from an episode folder that holds your footage and a config file. Start from the example:
-
-```
-cp scripts/example_config.json ./config.json
-# Point narration, script, and clip paths at your files, then fill in cuts.
-```
-
-```
-python scripts/align.py --config config.json
-python scripts/edl.py --config config.json
-python scripts/render.py --config config.json
-python scripts/qc.py --config config.json
-python scripts/make_srt.py --config config.json
-```
-
-Paths in the config are relative to the current working directory. Each script supports `--help`.
-
-Outputs land in `out/`:
-
-- `<name>_master.mp4` — crf 18, +faststart
-- `<name>_proxy.mp4` — 1280×720, crf 26, AAC 128k
-- `<name>_upload.mp4` — crf 19, maxrate 8M, audio copied
-- `<name>.srt`
-
-Do not commit media. `src/`, `out/`, and common media extensions are gitignored. The images in `assets/` are the exception: they are synthetic diagrams, not episode footage.
+Issues and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) covers setup and how to check a change in about ten seconds.
 
 ## License
 
-MIT © 2026 Shiva Prakash V M
+[MIT](LICENSE) © 2026 Shiva Prakash V M

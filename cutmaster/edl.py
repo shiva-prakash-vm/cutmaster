@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Build and validate an EDL from an episode config.
 
 The narration timeline is the clock. Each cut names a clip and a source-in
@@ -15,8 +14,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import (
+from .common import (
     add_config_argument,
     ffprobe_duration,
     fps as cfg_fps,
@@ -214,8 +212,9 @@ def serialize(segs: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return out
 
 
-def main() -> None:
+def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(
+        prog="python -m cutmaster edl",
         description="Validate an episode EDL and print the cut list. Enforces the presenter adjacency rule."
     )
     add_config_argument(parser)
@@ -225,7 +224,7 @@ def main() -> None:
         action="store_true",
         help="Skip ffprobe duration checks (still applies adjacency and overlap rules that do not need media)",
     )
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     cfg = load_config(args.config)
     if args.skip_probe:
         segs = segments(cfg, probe=False)
@@ -245,6 +244,3 @@ def main() -> None:
         path.write_text(json.dumps(serialize(segs), indent=2), encoding="utf-8")
         print(f"wrote {path}")
 
-
-if __name__ == "__main__":
-    main()

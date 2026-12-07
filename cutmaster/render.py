@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Render EDL segments, mux the narration, and write master / proxy / upload encodes.
 
 Segments are scaled to the configured frame size (default 1920×1080), with an
@@ -16,8 +15,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import (
+from .common import (
     add_config_argument,
     extract_json_blob,
     ffprobe_duration,
@@ -31,7 +29,7 @@ from common import (
     run,
     work_dir,
 )
-from edl import check, segments as build_segments
+from .edl import check, segments as build_segments
 
 
 def cover_filter(width: int, height: int) -> str:
@@ -270,8 +268,9 @@ def write_upload(master: Path, dest: Path) -> None:
     )
 
 
-def main() -> None:
+def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(
+        prog="python -m cutmaster render",
         description="Render EDL segments and write the master, 720p proxy, and upload encode."
     )
     add_config_argument(parser)
@@ -284,7 +283,7 @@ def main() -> None:
     parser.add_argument("--skip-proxy", action="store_true", help="Do not write the 720p review proxy")
     parser.add_argument("--skip-upload", action="store_true", help="Do not write the upload encode")
     parser.add_argument("--skip-check", action="store_true", help="Skip EDL validation")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
 
     cfg = load_config(args.config)
     segs = build_segments(cfg, probe=not args.skip_check)
@@ -351,6 +350,3 @@ def main() -> None:
         write_upload(master, upload)
         print(f"upload {upload}")
 
-
-if __name__ == "__main__":
-    main()

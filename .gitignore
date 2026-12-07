@@ -1,4 +1,4 @@
-# Media and episode work folders
+# Media: never commit footage or audio
 *.mp4
 *.mov
 *.mkv
@@ -19,18 +19,19 @@
 *.png
 *.gif
 *.npy
+
+# Episode work folders and generated demo media
 out/
-src/
-
-# README images (keep these)
-!/assets/
-!/assets/**
-
-# Build and Python
 build/
+examples/demo/src/
+
+# README images are the exception: they are synthetic, not footage
+!/.github/assets/
+!/.github/assets/**
+
+# Python
 __pycache__/
 *.py[cod]
-*$py.class
 *.egg-info/
 .venv/
 venv/

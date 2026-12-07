@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Quality-check a rendered master: duration, freezedetect, blackdetect, loudness."""
 
 from __future__ import annotations
@@ -9,8 +8,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import (
+from .common import (
     add_config_argument,
     extract_json_blob,
     ffprobe_duration,
@@ -21,7 +19,7 @@ from common import (
     run,
     work_dir,
 )
-from edl import segments as build_segments
+from .edl import segments as build_segments
 
 
 def parse_tagged(text: str, tag: str) -> list[dict[str, str]]:
@@ -66,8 +64,9 @@ def run_filter(path: Path, vf: str) -> str:
     return (result.stderr or "") + (result.stdout or "")
 
 
-def main() -> None:
+def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(
+        prog="python -m cutmaster qc",
         description="QC a master MP4: duration vs narration, freezedetect, blackdetect, loudness."
     )
     add_config_argument(parser)
@@ -84,7 +83,7 @@ def main() -> None:
         help="freezedetect noise tolerance (default: -60dB)",
     )
     parser.add_argument("--json", dest="json_out", help="Write the report as JSON")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
 
     cfg = load_config(args.config)
     master = Path(args.input).expanduser() if args.input else out_dir(cfg) / f"{output_name(cfg)}_master.mp4"
@@ -174,6 +173,3 @@ def main() -> None:
         raise SystemExit(1)
     print(f"QC passed  {dest}")
 
-
-if __name__ == "__main__":
-    main()

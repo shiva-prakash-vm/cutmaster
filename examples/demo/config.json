@@ -1,0 +1,70 @@
+{
+  "fps": 24,
+  "width": 1280,
+  "height": 720,
+  "output_name": "demo",
+  "narration": "src/narration.wav",
+  "script": "script.txt",
+  "work_dir": "build",
+  "out_dir": "out",
+  "clips": {
+    "host_front_wide": {
+      "path": "src/host_front_wide.mp4",
+      "kind": "presenter",
+      "family": "front",
+      "framing": "wide"
+    },
+    "host_side_wide": {
+      "path": "src/host_side_wide.mp4",
+      "kind": "presenter",
+      "family": "side",
+      "framing": "wide"
+    },
+    "host_front_tight": {
+      "path": "src/host_front_tight.mp4",
+      "kind": "presenter",
+      "family": "front",
+      "framing": "tight"
+    },
+    "graphic_01": {
+      "path": "src/graphic_01.mp4",
+      "kind": "animation",
+      "last_good": 11.0
+    },
+    "graphic_02": {
+      "path": "src/graphic_02.mp4",
+      "kind": "animation",
+      "last_good": 11.0
+    }
+  },
+  "cuts": [
+    {
+      "t": 0.0,
+      "clip": "host_front_wide",
+      "note": "opening"
+    },
+    {
+      "t": 3.0,
+      "clip": "host_side_wide",
+      "src_in": 1.0,
+      "note": "angle change"
+    },
+    {
+      "t": 6.0,
+      "clip": "graphic_01",
+      "note": "graphic on the beat"
+    },
+    {
+      "t": 8.0,
+      "clip": "host_front_tight",
+      "src_in": 0.5,
+      "note": "closer"
+    },
+    {
+      "t": 10.0,
+      "clip": "graphic_02",
+      "note": "second graphic"
+    }
+  ],
+  "end": 12.0
+}

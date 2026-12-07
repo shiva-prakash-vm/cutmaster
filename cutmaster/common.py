@@ -1,5 +1,4 @@
-#!/usr/bin/env python3
-"""Shared helpers for the long-form YouTube FFmpeg pipeline."""
+"""Shared helpers for the cutmaster pipeline."""
 
 from __future__ import annotations
 
@@ -13,18 +12,27 @@ from pathlib import Path
 from typing import Any
 
 
+# Relative paths in a config resolve against the folder that holds the config
+# file, so a config works the same from any working directory.
+_BASE: Path | None = None
+
+
 def load_config(path: str | Path) -> dict[str, Any]:
+    global _BASE
     path = Path(path).expanduser().resolve()
+    if not path.exists():
+        raise SystemExit(f"config not found: {path}")
     with path.open(encoding="utf-8") as handle:
         cfg = json.load(handle)
     cfg["_config_path"] = path
+    _BASE = path.parent
     return cfg
 
 
 def resolve_path(value: str | Path) -> Path:
     path = Path(value).expanduser()
     if not path.is_absolute():
-        path = Path.cwd() / path
+        path = (_BASE or Path.cwd()) / path
     return path
 
 
@@ -118,7 +126,7 @@ def add_config_argument(parser: argparse.ArgumentParser) -> None:
     parser.add_argument(
         "--config",
         required=True,
-        help="Path to the episode JSON config (see scripts/example_config.json)",
+        help="Path to the episode JSON config (see examples/config.example.json)",
     )
 
 
@@ -233,9 +241,3 @@ def snap_offset_before(db: list[float], t: float, threshold: float = -38.0, hop:
 def read_script_lines(path: Path) -> list[str]:
     lines = [line.rstrip("\n") for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
     return lines
-
-
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Shared helpers for the editing pipeline (import only).")
-    parser.parse_args()
-    print("import scripts.common from the other pipeline scripts")

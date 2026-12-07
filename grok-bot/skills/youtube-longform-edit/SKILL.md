@@ -7,6 +7,8 @@ description: >-
 ---
 # Long-form YouTube edit (FFmpeg pipeline)
 
+The editing commands come from the `cutmaster` package (`pip install -e .` from its repository). Run them from the episode work folder; paths in the config resolve from the config file's folder.
+
 Laws: story is king, audio leads and visuals follow, cuts stay invisible, and nothing is presented before it's verified.
 
 ## 1. Intake
@@ -16,8 +18,8 @@ Laws: story is king, audio leads and visuals follow, cuts stay invisible, and no
 
 ## 2. Master timeline
 1. The narration is the master track. Never cut, retime, rewrite or regenerate it unless the brief says to.
-2. Align the VO to the script with Whisper to get word timestamps, then map each script beat to a time range.
-3. Write an EDL (edl.py): place each animation clip on its matching beat, in the brief's order, and fill the remaining time with presenter footage.
+2. Align the VO to the script with Whisper (`python -m cutmaster align --config <config>`) to get word timestamps, then map each script beat to a time range.
+3. Write the edit list as a cutmaster config (see `examples/config.example.json`) and check it with `python -m cutmaster edl --config <config>`: place each animation clip on its matching beat, in the brief's order, and fill the remaining time with presenter footage.
 
 ## 3. Presenter coverage
 1. Tag each presenter take by camera family (front/side) and framing (wide/tight).
@@ -35,9 +37,9 @@ Laws: story is king, audio leads and visuals follow, cuts stay invisible, and no
 2. Loudnorm to −14 LUFS integrated with a true peak of −1 dBTP or lower, and verify with a second measurement pass.
 
 ## 6. Render and QC
-1. Render the master with render.py using H.264, crf 18, yuv420p, +faststart, at the brief's resolution.
-2. Generate an SRT from the alignment (make_srt.py). Burn it in only if the brief asks for subtitles.
-3. QC: check duration against the VO, run freezedetect, re-measure loudness, check black frames, and check stills at every cut and text beat.
+1. Render the master with `python -m cutmaster render --config <config>` using H.264, crf 18, yuv420p, +faststart, at the brief's resolution.
+2. Generate an SRT from the alignment (`python -m cutmaster captions --config <config>`). Burn it in only if the brief asks for subtitles.
+3. QC: run `python -m cutmaster qc --config <config>` (duration against the VO, freezedetect, loudness, black frames), then check stills at every cut and text beat.
 4. Make a 720p review proxy (crf 26, aac 128k, under 200 MB) and send it to a video reviewer. Verify every note on real frames before acting, because reviewers misread. Fix the issue and re-render as v2, v3, and so on, keeping the earlier versions.
 
 ## 7. Deliver

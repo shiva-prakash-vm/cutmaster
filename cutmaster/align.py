@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Align a narration track to a script with Whisper word timestamps.
 
 The narration is never cut or retimed. This script only measures it: it
@@ -15,8 +14,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import (
+from .common import (
     add_config_argument,
     alignment_path,
     ffprobe_duration,
@@ -194,8 +192,9 @@ def wav16k(src: Path, dest: Path) -> Path:
     return dest
 
 
-def main() -> None:
+def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(
+        prog="python -m cutmaster align",
         description="Align narration to a script with openai-whisper and write alignment.json."
     )
     add_config_argument(parser)
@@ -207,7 +206,7 @@ def main() -> None:
     parser.add_argument("--prompt", help="Optional initial prompt for Whisper")
     parser.add_argument("--cpu", action="store_true", help="Force Whisper to run on CPU")
     parser.add_argument("--skip-snap", action="store_true", help="Do not snap line edges to speech")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
 
     cfg = load_config(args.config)
     src = Path(args.narration).expanduser() if args.narration else narration_path(cfg)
@@ -255,6 +254,3 @@ def main() -> None:
         print(f"{i:3d} {row['start']:7.2f}-{row['end']:7.2f} {row['text'][:80]}")
     print(f"wrote {dest} ({len(aligned)} lines, {len(words)} words, {duration:.2f}s)")
 
-
-if __name__ == "__main__":
-    main()

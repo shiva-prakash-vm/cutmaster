@@ -1,2 +1,4 @@
+# Only needed for `python -m cutmaster align` (Whisper word timings).
+# Everything else uses the standard library and FFmpeg.
 openai-whisper
 numpy

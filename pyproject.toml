@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cutmaster"
+version = "0.1.0"
+description = "Turn a voiceover, presenter takes and graphics into a finished, checked YouTube episode."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { file = "LICENSE" }
+dependencies = []
+
+[project.optional-dependencies]
+# Only the `align` command needs Whisper.
+align = ["openai-whisper", "numpy"]
+
+[project.scripts]
+cutmaster = "cutmaster.cli:main"
+
+[tool.setuptools]
+packages = ["cutmaster"]
