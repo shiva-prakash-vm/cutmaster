@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>cutmaster timeline</title>
+<link rel="stylesheet" href="theme.css">
+<style>
+  /* Window inner width is 846px: 108 gutter + 714 lane + 24 right padding. */
+  .tl { position: relative; padding: 14px 24px 22px 0; }
+  .row { display: grid; grid-template-columns: 108px 714px; align-items: center; margin-top: 12px; }
+  .row.ruler-row { margin-top: 0; height: 22px; }
+  .lbl { padding-left: 20px; display: flex; flex-direction: column; gap: 3px; }
+  .lbl b { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: #3a3a3c; letter-spacing: -0.005em; }
+  .lbl b svg { width: 13px; height: 13px; color: #8a8a8e; }
+  .lbl small { font-size: 11px; color: var(--text-3); padding-left: 19px; white-space: nowrap; }
+  .lbl small.ok { color: #168a45; font-weight: 500; }
+  .lane { position: relative; border-radius: 9px; background: #f6f6f8; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.045); }
+  .lane.v { height: 86px; }
+  .lane.a { height: 70px; }
+  .lane.c { height: 50px; background: linear-gradient(90deg, #eef3fc, #f1f0fb 50%, #fcf3ea); }
+  .ruler { position: relative; height: 22px; }
+  .ruler span { position: absolute; top: 3px; transform: translateX(-50%); font-size: 10.5px; color: #6e6e73; font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
+  .overlay { position: absolute; left: 108px; top: 0; width: 714px; bottom: 0; pointer-events: none; }
+  .gridl { position: absolute; left: 0; right: 0; top: 36px; bottom: 22px;
+    background: repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.055) 0 1px, transparent 1px 59.5px); }
+
+  .clip { position: absolute; top: 0; bottom: 0; border-radius: 9px; padding: 9px 8px; overflow: hidden;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), inset 0 0 0 1px var(--edge, rgba(0, 0, 0, 0.08)), 0 3px 8px -2px rgba(0, 0, 0, 0.12);
+    transition: none; }
+  .clip::after { content: ""; position: absolute; inset: 0; border-radius: 9px; pointer-events: none;
+    box-shadow: inset 0 0 0 2px var(--ink, #1d1d1f); opacity: calc(var(--sel, 0) * var(--ring, 1)); }
+  .clip .n { font-size: 12.5px; font-weight: 650; color: var(--ink); letter-spacing: -0.008em; white-space: nowrap; }
+  .clip .m { font-size: 11px; font-weight: 500; color: var(--ink2); margin-top: 2px; white-space: nowrap; }
+  .clip svg { position: absolute; left: 8px; bottom: 8px; width: 14px; height: 14px; color: var(--ink2); }
+  .seam { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; border-radius: 1px; background: #1d1d1f; opacity: 0; box-shadow: 0 0 8px rgba(29, 29, 31, 0.35); }
+
+  .wave { position: absolute; inset: 9px 5px; }
+  .wave svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+  .cap { position: absolute; top: 50%; transform: translateY(-50%); height: 30px; padding: 0 12px; display: flex; align-items: center;
+    border-radius: 999px; font-size: 12px; font-weight: 500; letter-spacing: -0.005em; white-space: nowrap; color: #1d1d1f;
+    background: rgba(236, 236, 241, 0.82); border: 1px solid rgba(0, 0, 0, 0.10);
+    backdrop-filter: blur(16px) saturate(180%); -webkit-backdrop-filter: blur(16px) saturate(180%);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05), 0 6px 14px -6px rgba(0, 0, 0, 0.14), inset 0 0.5px 0 rgba(255, 255, 255, 0.9); }
+  .cap.active { background: #ffffff; border-color: rgba(0, 0, 0, 0.18); color: #000; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06), 0 8px 18px -6px rgba(0, 0, 0, 0.22); }
+
+  #playhead { position: absolute; top: 6px; bottom: 14px; width: 0; }
+  #playhead .line { position: absolute; left: -0.75px; top: 10px; bottom: 0; width: 1.5px; background: #ff3b30; box-shadow: 0 0 8px rgba(255, 59, 48, 0.35); border-radius: 1px; }
+  #playhead svg { position: absolute; left: -6.5px; top: 0; width: 13px; height: 16px; filter: drop-shadow(0 1px 2px rgba(255, 59, 48, 0.4)); }
+
+  body.anim #stage { padding-top: 56px; padding-bottom: 60px; }
+  body.anim .hdr { display: none; }
+  body.anim .chips { margin-top: 26px; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <header class="hdr">
+    <div class="eyebrow">Cutmaster</div>
+    <h1>Narration is the clock.<br>Visuals follow.</h1>
+    <p class="sub">Presenter coverage that never jump-cuts, graphics on the beat, and a delivery that is checked before you see it.</p>
+  </header>
+
+  <div class="win">
+    <div class="titlebar">
+      <div class="dots"><i class="r"></i><i class="y"></i><i class="g"></i></div>
+      <div class="title">cutmaster — Episode Timeline</div>
+      <div class="tc" id="tc">00:00:22:00</div>
+    </div>
+    <div class="tl" id="tl">
+      <div class="row ruler-row"><div></div><div class="ruler" id="ruler"></div></div>
+
+      <div class="row">
+        <div class="lbl"><b><svg class="ico" viewBox="0 0 24 24"><path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg>Video</b></div>
+        <div class="lane v" id="lanev"></div>
+      </div>
+      <div class="row">
+        <div class="lbl"><b><svg class="ico" viewBox="0 0 24 24"><path d="M2 13a2 2 0 0 0 2-2V7a2 2 0 0 1 4 0v13a2 2 0 0 0 4 0V4a2 2 0 0 1 4 0v13a2 2 0 0 0 4 0v-4a2 2 0 0 1 2-2"/></svg>Voiceover</b><small class="ok">Uncut</small></div>
+        <div class="lane a"><div class="wave" id="wave"></div></div>
+      </div>
+      <div class="row">
+        <div class="lbl"><b><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 15h4M15 15h2M7 11h2M13 11h4"/></svg>Captions</b></div>
+        <div class="lane c" id="lanec"></div>
+      </div>
+
+      <div class="overlay">
+        <div class="gridl"></div>
+        <div id="seams"></div>
+        <div id="playhead">
+          <div class="line"></div>
+          <svg viewBox="0 0 13 16"><path d="M2.2 .5h8.6a1.7 1.7 0 0 1 1.7 1.7v5.3c0 .55-.24 1.07-.66 1.42l-4.3 3.6a2 2 0 0 1-2.56 0L1.16 8.92A1.85 1.85 0 0 1 .5 7.5V2.2A1.7 1.7 0 0 1 2.2 .5z" fill="#ff3b30"/></svg>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="chips" id="chips">
+    <div class="chip"><span class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>1920 × 1080 · 24 fps</div>
+    <div class="chip"><span class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>−14 LUFS</div>
+    <div class="chip"><span class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>No jump cuts</div>
+    <div class="chip"><span class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>QC passed</div>
+  </div>
+</div>
+
+<script>
+const DUR = 48, LANE = 714, PXS = LANE / DUR, FPS = 24;
+const tx = t => t * PXS;
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const smooth = x => { x = clamp(x); return x * x * (3 - 2 * x); };
+
+const USER = '<svg class="ico" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>';
+const LAYERS = '<svg class="ico" viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>';
+
+const CLIPS = [
+  // start, end, fill top, fill bottom, edge, ink, ink2, name, meta, icon
+  [0, 8,   '#dbe8fd', '#c3d8fa', 'rgba(60, 115, 220, 0.30)',  '#164a9e', '#3a68b4', 'Front', 'Wide', USER],
+  [8, 16,  '#d3eef2', '#b8e3ea', 'rgba(35, 150, 175, 0.32)',  '#0e5c6c', '#33808f', 'Side', 'Wide', USER],
+  [16, 26, '#fde9d2', '#fbd8b3', 'rgba(215, 125, 30, 0.32)',  '#8a4500', '#a8641c', 'Graphic 01', 'Illustration', LAYERS],
+  [26, 30, '#e6e4fb', '#d6d3f7', 'rgba(105, 95, 215, 0.32)',  '#3b33a8', '#5d56bd', 'Front', 'Tight', USER],
+  [30, 40, '#fbdfd4', '#f7c8b6', 'rgba(210, 95, 55, 0.32)',   '#8f2f0e', '#ac4f2e', 'Graphic 02', 'Illustration', LAYERS],
+  [40, 48, '#dbe8fd', '#c3d8fa', 'rgba(60, 115, 220, 0.30)',  '#164a9e', '#3a68b4', 'Front', 'Wide', USER],
+];
+const CAPS = [
+  [0.4, 'Story first.'],
+  [7.4, 'Cut on the breath.'],
+  [17.2, 'Hold the frame.'],
+  [26.0, 'Now.'],
+  [30.2, 'Say it plainly.'],
+  [40.4, 'And cut.'],
+];
+const CUTS = [8, 16, 26, 30, 40];
+
+// Ruler
+const ruler = document.getElementById('ruler');
+for (let s = 0; s <= DUR; s += 8) {
+  const el = document.createElement('span');
+  el.style.left = tx(s) + 'px';
+  el.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  ruler.appendChild(el);
+}
+
+// Clips
+const lanev = document.getElementById('lanev');
+const clipEls = CLIPS.map(([a, b, c1, c2, edge, ink, ink2, n, m, icon]) => {
+  const el = document.createElement('div');
+  el.className = 'clip';
+  el.style.left = (tx(a) + 1) + 'px';
+  el.style.width = (tx(b) - tx(a) - 2) + 'px';
+  el.style.background = `linear-gradient(180deg, ${c1}, ${c2})`;
+  el.style.setProperty('--edge', edge); el.style.setProperty('--ink', ink); el.style.setProperty('--ink2', ink2);
+  el.innerHTML = `<div class="n">${n}</div><div class="m">${m}</div>${icon}`;
+  lanev.appendChild(el);
+  return el;
+});
+const seams = document.getElementById('seams');
+const seamEls = CUTS.map(c => {
+  const el = document.createElement('div');
+  el.className = 'seam';
+  el.style.left = tx(c) + 'px';
+  el.style.top = (36 + 14 - 3) + 'px';
+  el.style.height = '86px';
+  seams.appendChild(el);
+  return el;
+});
+
+// Waveform (synthetic speech-like envelope)
+function envelope(t) {
+  const phrases = [[0.3, 7.6, .85], [8.2, 15.4, .8], [16.2, 25.2, .55], [26.2, 29.5, .75], [30.3, 39.2, .5], [40.2, 47.2, .9]];
+  let amp = 0.1;
+  for (const [a, b, peak] of phrases) {
+    if (t >= a && t <= b) {
+      const u = (t - a) / (b - a);
+      const env = Math.pow(Math.sin(Math.PI * u), 0.7);
+      let syl = 0.55 + 0.45 * Math.abs(Math.sin(t * 7.3 + a));
+      syl *= 0.7 + 0.3 * Math.abs(Math.sin(t * 13.1));
+      amp = peak * env * syl;
+      break;
+    }
+  }
+  return Math.max(0.05, Math.min(1, amp * (0.93 + 0.07 * Math.sin(t * 91))));
+}
+function waveSVG(id, opacity) {
+  const W = LANE - 10, H = 52, mid = H / 2, pitch = 3, n = Math.floor(W / pitch);
+  let d = '';
+  for (let i = 0; i < n; i++) {
+    const x = i * pitch + 1.5, t = (i / (n - 1)) * DUR;
+    const a = Math.max(1.6, envelope(t) * (mid - 2));
+    d += `M${x.toFixed(2)} ${(mid - a).toFixed(2)}V${(mid + a).toFixed(2)}`;
+  }
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="opacity:${opacity}" id="${id}">
+    <defs><linearGradient id="g${id}" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#22c27a"/><stop offset="1" stop-color="#1aa6c8"/></linearGradient></defs>
+    <path d="${d}" stroke="url(#g${id})" stroke-width="1.9" stroke-linecap="round" fill="none"/></svg>`;
+}
+const wave = document.getElementById('wave');
+wave.innerHTML = waveSVG('wdim', 0.4) + waveSVG('wbright', 1);
+const wbright = document.getElementById('wbright');
+
+// Captions
+const lanec = document.getElementById('lanec');
+const capEls = CAPS.map(([s, text]) => {
+  const el = document.createElement('div');
+  el.className = 'cap';
+  el.style.left = (tx(s) + 2) + 'px';
+  el.textContent = text;
+  lanec.appendChild(el);
+  return el;
+});
+const chipEls = [...document.querySelectorAll('#chips .chip')];
+const playhead = document.getElementById('playhead');
+const tcEl = document.getElementById('tc');
+
+function timecode(sec) {
+  const s = Math.max(0, sec), f = Math.floor((s % 1) * FPS), ss = Math.floor(s) % 60, mm = Math.floor(s / 60) % 60;
+  const p = n => String(n).padStart(2, '0');
+  return `00:${p(mm)}:${p(ss)}:${p(f)}`;
+}
+
+/* state: ph (seconds of video), phA (playhead opacity), capA[], chipA[], bright (played waveform opacity),
+   pulse(age) draws a short flash on cuts the playhead has just passed. */
+function apply(s) {
+  const x = tx(s.ph);
+  playhead.style.left = x + 'px';
+  playhead.style.opacity = s.phA;
+  tcEl.textContent = timecode(s.ph);
+  tcEl.style.opacity = s.phA;
+  wbright.style.clipPath = `inset(0 ${Math.max(0, LANE - 10 - x)}px 0 0)`;
+  wbright.style.opacity = s.bright;
+  CLIPS.forEach(([a, b], i) => {
+    const on = s.ph >= a && (s.ph < b || (i === CLIPS.length - 1 && s.ph >= a));
+    clipEls[i].style.setProperty('--sel', on ? 1 : 0);
+    clipEls[i].style.setProperty('--ring', s.phA);
+  });
+  capEls.forEach((el, i) => {
+    el.style.opacity = s.capA[i];
+    el.style.transform = `translateY(calc(-50% + ${(1 - s.capA[i]) * 5}px))`;
+    const next = i + 1 < CAPS.length ? CAPS[i + 1][0] : 1e9;
+    el.classList.toggle('active', s.ph >= CAPS[i][0] && s.ph < next && s.phA > 0.5);
+  });
+  chipEls.forEach((el, i) => {
+    el.style.opacity = s.chipA[i];
+    el.style.transform = `translateY(${(1 - s.chipA[i]) * 8}px) scale(${0.96 + 0.04 * s.chipA[i]})`;
+  });
+  seamEls.forEach((el, i) => {
+    const age = s.ph - CUTS[i];
+    el.style.opacity = s.pulses && age >= 0 && age < 2.2 ? (1 - age / 2.2) * 0.9 * s.phA : 0;
+  });
+}
+
+const mode = new URLSearchParams(location.search).get('mode') || 'hero';
+document.body.classList.add(mode === 'anim' ? 'anim' : 'hero');
+
+function heroState() {
+  const ph = 22;
+  return { ph, phA: 1, bright: 1, pulses: false,
+    capA: CAPS.map(([st]) => (ph >= st ? 1 : 0.8)),
+    chipA: chipEls.map(() => 1) };
+}
+
+// Loop timing (seconds)
+const T = 7, SWEEP0 = 0.5, SWEEP1 = 4.9, CHIP0 = 5.15, CHIP_STEP = 0.3, FADE0 = 6.45;
+function setT(t) {
+  const f = smooth((t - FADE0) / (T - 0.2 - FADE0));
+  const u = clamp((t - SWEEP0) / (SWEEP1 - SWEEP0));
+  const eased = 0.72 * u + 0.28 * smooth(u);
+  const ph = 47.6 * eased;
+  const phA = smooth(t / 0.3) * (1 - f);
+  apply({
+    ph, phA, pulses: true,
+    bright: 1 - f,
+    capA: CAPS.map(([st]) => smooth((ph - st) / 2.2) * (1 - f)),
+    chipA: chipEls.map((_, i) => smooth((t - (CHIP0 + i * CHIP_STEP)) / 0.28) * (1 - f)),
+  });
+}
+window.setT = setT;
+window.CUTMASTER_READY = true;
+
+if (mode === 'anim') setT(0); else apply(heroState());
+</script>
+</body>
+</html>

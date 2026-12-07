@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>cutmaster cut rules</title>
+<link rel="stylesheet" href="theme.css">
+<style>
+  .body { padding: 26px 26px 28px; display: grid; grid-template-columns: 2fr 3fr; gap: 16px; }
+  .panel { position: relative; padding: 20px 20px 20px; border-radius: 16px; background: #fbfbfd; border: 1px solid #e5e5ea;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 16px 32px -18px rgba(0, 0, 0, 0.16); }
+  .panel::before { content: ""; position: absolute; left: 20px; right: 20px; top: 0; height: 2px; border-radius: 0 0 2px 2px; opacity: 0.9; }
+  .panel.bad::before { background: linear-gradient(90deg, transparent, var(--red), transparent); }
+  .panel.good::before { background: linear-gradient(90deg, transparent, var(--green), transparent); }
+  .head { display: flex; align-items: center; gap: 12px; }
+  .badge { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 3px 8px -2px rgba(0, 0, 0, 0.22); }
+  .badge svg { width: 15px; height: 15px; }
+  .bad .badge { background: linear-gradient(180deg, #ff6259, #e2382e); }
+  .good .badge { background: linear-gradient(180deg, #3fcf79, #26a95a); }
+  .head h2 { font-size: 18px; font-weight: 650; letter-spacing: -0.018em; color: var(--text); }
+  .head p { font-size: 12.5px; color: var(--text-2); margin-top: 2px; letter-spacing: -0.003em; }
+
+  .shots { display: flex; align-items: flex-start; margin-top: 22px; }
+  .shot { flex: 1; min-width: 0; }
+  .thumb { position: relative; aspect-ratio: 16 / 10; border-radius: 10px; overflow: hidden;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), inset 0 0 0 0.5px rgba(0, 0, 0, 0.12), 0 8px 16px -8px rgba(0, 0, 0, 0.30); }
+  .thumb::after { content: ""; position: absolute; inset: 0; background: radial-gradient(120% 90% at 30% 0%, rgba(255, 255, 255, 0.28), transparent 55%), linear-gradient(180deg, transparent 60%, rgba(0, 0, 0, 0.10)); }
+  .thumb svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .lab { margin-top: 10px; text-align: center; }
+  .lab b { display: block; font-size: 13px; font-weight: 600; letter-spacing: -0.008em; color: var(--text); }
+  .lab span { display: block; margin-top: 1px; font-size: 12px; color: var(--text-2); }
+  .join { flex: none; width: 38px; height: 74px; position: relative; display: grid; place-items: center; }
+  .join::before { content: ""; position: absolute; left: 4px; right: 4px; top: 50%; height: 1px; background: rgba(0, 0, 0, 0.14); }
+  .join .badge { position: relative; width: 22px; height: 22px; box-shadow: 0 0 0 3px #fbfbfd, inset 0 1px 0 rgba(255, 255, 255, 0.4); }
+  .join .badge svg { width: 11px; height: 11px; }
+
+  .verdict { margin-top: 20px; display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px 6px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 600; letter-spacing: -0.005em; }
+  .verdict svg { width: 12px; height: 12px; }
+  .bad .verdict { color: #c42b20; background: #fdecea; border: 1px solid #f7cdc9; }
+  .good .verdict { color: #187a40; background: #e9f7ee; border: 1px solid #c3e8cf; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <header class="hdr">
+    <div class="eyebrow">Cutmaster</div>
+    <h1>Every cut changes<br>the angle.</h1>
+    <p class="sub">No two consecutive presenter shots share both camera family and framing, so a cut never jumps.</p>
+  </header>
+
+  <div class="win">
+    <div class="titlebar">
+      <div class="dots"><i class="r"></i><i class="y"></i><i class="g"></i></div>
+      <div class="title">cutmaster — Cut Rules</div>
+      <div></div>
+    </div>
+    <div class="body" id="body"></div>
+  </div>
+</div>
+
+<script>
+const X = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>';
+const CK = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+const X2 = X.replace('#fff', 'currentColor'), CK2 = CK.replace('#fff', 'currentColor');
+
+// Minimal, faceless silhouettes (160 x 100 viewBox).
+const SIL = {
+  'front-wide':  '<circle cx="80" cy="47" r="12"/><path d="M50 100C50 78 64 66 80 66S110 78 110 100Z"/>',
+  'side-wide':   '<circle cx="88" cy="47" r="12"/><path d="M97 44l8 5-8 3z"/><path d="M58 100C58 80 70 66 88 66S116 80 116 100Z"/>',
+  'front-tight': '<circle cx="80" cy="42" r="23"/><path d="M22 100C22 70 48 58 80 58S138 70 138 100Z"/>',
+};
+const BG = {
+  'front-wide':  ['#7db0f8', '#4a85e6'],
+  'side-wide':   ['#74cddd', '#3aa6bd'],
+  'front-tight': ['#a29ef2', '#726ce0'],
+};
+function shot(kind) {
+  const [fam, fr] = kind.split('-');
+  const [a, b] = BG[kind];
+  return `<div class="shot"><div class="thumb" style="background:linear-gradient(150deg,${a},${b})">
+    <svg viewBox="0 0 160 100" preserveAspectRatio="xMidYMid slice"><g fill="rgba(255,255,255,0.88)">${SIL[kind]}</g></svg></div>
+    <div class="lab"><b>${fam[0].toUpperCase() + fam.slice(1)}</b><span>${fr[0].toUpperCase() + fr.slice(1)}</span></div></div>`;
+}
+function join(good) { return `<div class="join"><div class="badge">${good ? CK : X}</div></div>`; }
+function panel(cls, title, sub, kinds, verdict) {
+  const good = cls === 'good';
+  return `<section class="panel ${cls}">
+    <div class="head"><div class="badge">${good ? CK : X}</div><div><h2>${title}</h2><p>${sub}</p></div></div>
+    <div class="shots">${kinds.map(shot).join(join(good))}</div>
+    <div class="verdict">${good ? CK2 : X2}${verdict}</div></section>`;
+}
+document.getElementById('body').innerHTML =
+  panel('bad', 'Jump cut', 'Same family, same framing', ['front-wide', 'front-wide'], 'Breaks the rule') +
+  panel('good', 'Invisible cut', 'Family or framing changes each time', ['front-wide', 'side-wide', 'front-tight'], 'Passes the rule');
+document.fonts.ready.then(() => { window.CUTMASTER_READY = true; });
+</script>
+</body>
+</html>

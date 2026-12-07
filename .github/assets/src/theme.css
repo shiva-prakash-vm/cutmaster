@@ -1,0 +1,155 @@
+/* Shared Apple-style light theme for the cutmaster README visuals.
+   Inter stands in for SF Pro. Install Inter before building. */
+:root {
+  --font: "Inter", -apple-system, "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
+  --text: #1d1d1f;
+  --text-2: #6e6e73;
+  --text-3: #6e6e73;
+  --hair: #e5e5ea;
+  --blue: #0a6cf0;
+  --green: #1f9d55;
+  --red: #e5372b;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body { background: #f5f5f7; }
+
+body {
+  font-family: var(--font);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  font-feature-settings: "kern", "calt";
+}
+
+/* Backdrop: off-white with an extremely faint cool and lilac glow. */
+#stage {
+  position: relative;
+  width: 960px;
+  padding: 68px 56px 76px;
+  overflow: hidden;
+  background:
+    radial-gradient(720px 420px at 90% -10%, rgba(140, 120, 255, 0.10), transparent 64%),
+    radial-gradient(680px 460px at 2% 108%, rgba(60, 150, 255, 0.08), transparent 64%),
+    linear-gradient(180deg, #fbfbfd 0%, #f5f5f7 60%, #f0f0f3 100%);
+}
+
+.hdr { text-align: center; margin-bottom: 44px; }
+.eyebrow {
+  display: inline-block;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  background: linear-gradient(90deg, #0a6cf0, #7a4be0);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  margin-bottom: 12px;
+}
+h1 {
+  font-size: 50px;
+  line-height: 1.06;
+  font-weight: 650;
+  letter-spacing: -0.028em;
+  color: var(--text);
+}
+.sub {
+  margin: 16px auto 0;
+  max-width: 600px;
+  font-size: 18px;
+  line-height: 1.45;
+  font-weight: 400;
+  letter-spacing: -0.008em;
+  color: var(--text-2);
+}
+
+/* macOS window */
+.win {
+  position: relative;
+  width: 848px;
+  border-radius: 14px;
+  background: #ffffff;
+  border: 1px solid var(--hair);
+  box-shadow:
+    0 50px 100px -30px rgba(0, 0, 0, 0.28),
+    0 18px 40px -18px rgba(0, 0, 0, 0.14),
+    0 2px 6px rgba(0, 0, 0, 0.04);
+  overflow: hidden;
+}
+.titlebar {
+  height: 42px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: 0 16px;
+  background: linear-gradient(180deg, #fbfbfc, #f2f2f4);
+  border-bottom: 1px solid var(--hair);
+}
+.dots { display: flex; gap: 8px; }
+.dots i {
+  display: block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.18);
+}
+.dots .r { background: #ff5f57; }
+.dots .y { background: #febc2e; }
+.dots .g { background: #28c840; }
+.titlebar .title {
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  color: #48484a;
+}
+.titlebar .tc {
+  justify-self: end;
+  font-size: 12px;
+  font-weight: 500;
+  color: #6e6e73;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+
+/* Status capsules */
+.chips {
+  display: flex;
+  justify-content: center;
+  flex-wrap: nowrap;
+  gap: 10px;
+  margin-top: 30px;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 15px 8px 10px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  color: var(--text);
+  white-space: nowrap;
+  background: #ffffff;
+  border: 1px solid var(--hair);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 18px -8px rgba(0, 0, 0, 0.12);
+}
+.chip .ck {
+  display: grid;
+  place-items: center;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #3fcf79, #26a95a);
+  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.4);
+}
+.chip .ck svg { width: 10px; height: 10px; }
+
+svg.ico {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

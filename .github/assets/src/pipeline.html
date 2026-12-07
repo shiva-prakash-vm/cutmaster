@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>cutmaster pipeline</title>
+<link rel="stylesheet" href="theme.css">
+<style>
+  .pl { position: relative; padding: 26px 30px 32px; }
+  .rowlabel { font-size: 11px; font-weight: 600; letter-spacing: 0.09em; text-transform: uppercase; color: #6e6e73; margin-bottom: 11px; }
+  .grid { display: grid; gap: 14px; }
+  .in { grid-template-columns: repeat(4, 1fr); }
+  .out { grid-template-columns: repeat(5, 1fr); }
+  .stages { grid-template-columns: repeat(5, 1fr); gap: 24px; }
+  .gap { height: 56px; display: flex; align-items: flex-end; padding-bottom: 9px; }
+  .container { padding: 14px; border-radius: 16px; background: #f6f6f8; border: 1px solid #ececf0; }
+
+  .card { padding: 14px 14px 15px; border-radius: 13px; background: #ffffff; border: 1px solid #e5e5ea;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 10px 22px -12px rgba(0, 0, 0, 0.14); }
+  .tile { width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; color: #fff;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), inset 0 0 0 0.5px rgba(0, 0, 0, 0.10), 0 3px 8px -2px rgba(0, 0, 0, 0.20); }
+  .tile svg { width: 17px; height: 17px; }
+  .card h3 { margin-top: 13px; font-size: 14px; font-weight: 600; letter-spacing: -0.01em; color: var(--text); }
+  .card p { margin-top: 3px; font-size: 12px; line-height: 1.4; color: var(--text-2); letter-spacing: -0.003em; }
+
+  .b { background: linear-gradient(180deg, #5a9bf5, #3578e0); }
+  .t { background: linear-gradient(180deg, #4fbdd0, #2a9bb3); }
+  .i { background: linear-gradient(180deg, #8985ee, #6560d8); }
+  .o { background: linear-gradient(180deg, #f7a24f, #e0832a); }
+  .g { background: linear-gradient(180deg, #3fcf79, #26a95a); }
+
+  #wires { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <header class="hdr">
+    <div class="eyebrow">Cutmaster</div>
+    <h1>From voiceover to<br>a checked episode.</h1>
+    <p class="sub">Your narration is never cut. Everything else is placed, rendered, and verified around it.</p>
+  </header>
+
+  <div class="win">
+    <div class="titlebar">
+      <div class="dots"><i class="r"></i><i class="y"></i><i class="g"></i></div>
+      <div class="title">cutmaster — Pipeline</div>
+      <div></div>
+    </div>
+    <div class="pl" id="pl">
+      <div class="rowlabel">Inputs</div>
+      <div class="container" id="inbox">
+      <div class="grid in" id="ins">
+        <div class="card"><div class="tile b"><svg class="ico" viewBox="0 0 24 24"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><line x1="10" y1="9" x2="8" y2="9"/></svg></div><h3>Script</h3><p>One beat per line</p></div>
+        <div class="card"><div class="tile t"><svg class="ico" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg></div><h3>Narration</h3><p>Master track, uncut</p></div>
+        <div class="card"><div class="tile i"><svg class="ico" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div><h3>Presenter</h3><p>Front, side, wide, tight</p></div>
+        <div class="card"><div class="tile o"><svg class="ico" viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg></div><h3>Graphics</h3><p>Animations, B-roll</p></div>
+      </div>
+      </div>
+
+      <div class="gap"><div class="rowlabel" style="margin:0">Pipeline</div></div>
+      <div class="container" id="pipe">
+        <div class="grid stages" id="stages">
+          <div class="card"><div class="tile g"><svg class="ico" viewBox="0 0 24 24"><path d="M2 13a2 2 0 0 0 2-2V7a2 2 0 0 1 4 0v13a2 2 0 0 0 4 0V4a2 2 0 0 1 4 0v13a2 2 0 0 0 4 0v-4a2 2 0 0 1 2-2"/></svg></div><h3>Align</h3><p>Whisper word timing</p></div>
+          <div class="card"><div class="tile b"><svg class="ico" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg></div><h3>Edit list</h3><p>Beats and coverage rules</p></div>
+          <div class="card"><div class="tile i"><svg class="ico" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="2.18"/><line x1="7" y1="2" x2="7" y2="22"/><line x1="17" y1="2" x2="17" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="2" y1="7" x2="7" y2="7"/><line x1="2" y1="17" x2="7" y2="17"/><line x1="17" y1="17" x2="22" y2="17"/><line x1="17" y1="7" x2="22" y2="7"/></svg></div><h3>Render</h3><p>1920 × 1080 segments</p></div>
+          <div class="card"><div class="tile o"><svg class="ico" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg></div><h3>Loudness</h3><p>−14&nbsp;LUFS, −1&nbsp;dBTP</p></div>
+          <div class="card"><div class="tile g"><svg class="ico" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></div><h3>QC</h3><p>Freeze, black, length</p></div>
+        </div>
+      </div>
+
+      <div class="gap"><div class="rowlabel" style="margin:0">Deliverables</div></div>
+      <div class="container" id="outbox">
+      <div class="grid out" id="outs">
+        <div class="card"><div class="tile b"><svg class="ico" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="2.18"/><line x1="7" y1="2" x2="7" y2="22"/><line x1="17" y1="2" x2="17" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/></svg></div><h3>Master</h3><p>MP4, crf 18</p></div>
+        <div class="card"><div class="tile t"><svg class="ico" viewBox="0 0 24 24"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg></div><h3>Review proxy</h3><p>720p, for review</p></div>
+        <div class="card"><div class="tile i"><svg class="ico" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></div><h3>Upload encode</h3><p>crf 19, 8 Mbps cap</p></div>
+        <div class="card"><div class="tile o"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 15h4M15 15h2M7 11h2M13 11h4"/></svg></div><h3>Captions</h3><p>SRT from the alignment</p></div>
+        <div class="card"><div class="tile g"><svg class="ico" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg></div><h3>QC report</h3><p>Checks, in JSON</p></div>
+      </div>
+      </div>
+
+      <svg id="wires"></svg>
+    </div>
+  </div>
+</div>
+
+<script>
+const pl = document.getElementById('pl');
+const wires = document.getElementById('wires');
+function rel(el) {
+  const a = el.getBoundingClientRect(), b = pl.getBoundingClientRect();
+  return { l: a.left - b.left, r: a.right - b.left, t: a.top - b.top, b: a.bottom - b.top, cx: (a.left + a.right) / 2 - b.left, cy: (a.top + a.bottom) / 2 - b.top };
+}
+const COL = 'rgba(60,60,67,0.45)';
+function line(d) { return `<path d="${d}" fill="none" stroke="${COL}" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>`; }
+function headDown(x, y) { return `<path d="M${x - 4.5} ${y - 6}L${x} ${y}L${x + 4.5} ${y - 6}" fill="none" stroke="${COL}" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>`; }
+function headRight(x, y) { return `<path d="M${x - 6} ${y - 4.5}L${x} ${y}L${x - 6} ${y + 4.5}" fill="none" stroke="${COL}" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>`; }
+
+function draw() {
+  const inbox = rel(document.getElementById('inbox'));
+  const pipe = rel(document.getElementById('pipe'));
+  const outbox = rel(document.getElementById('outbox'));
+  const stages = [...document.querySelectorAll('#stages .card')].map(rel);
+  const mid = pipe.cx;
+  let s = '';
+  s += line(`M${mid} ${inbox.b + 4}V${pipe.t - 3}`) + headDown(mid, pipe.t - 3);
+  s += line(`M${mid} ${pipe.b + 4}V${outbox.t - 3}`) + headDown(mid, outbox.t - 3);
+  for (let i = 0; i < stages.length - 1; i++) {
+    const x0 = stages[i].r + 5, x1 = stages[i + 1].l - 4, y = stages[i].cy;
+    s += line(`M${x0} ${y}H${x1}`) + headRight(x1, y);
+  }
+  wires.innerHTML = s;
+}
+document.fonts.ready.then(() => { draw(); window.CUTMASTER_READY = true; });
+</script>
+</body>
+</html>
