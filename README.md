@@ -11,6 +11,8 @@
 </p>
 
 <p align="center">
+  <a href="#what-makes-cutmaster-different">What makes it different</a> ·
+  <a href="#how-it-compares">Compare</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#how-it-works">How it works</a> ·
   <a href="#use-it-as-a-grok-bot">Use with Grok Bot</a> ·
@@ -21,14 +23,44 @@
   <img src=".github/assets/hero.png" width="820" alt="A macOS-style editing window: an uncut narration waveform as the clock, presenter and graphic clips on the video track, and short captions on the beat.">
 </p>
 
-## Why cutmaster
+## What makes cutmaster different
 
-- **The narration is the clock.** It is never cut or retimed. Graphics and presenter shots are placed around it.
-- **No jump cuts.** Every edit list is checked against one rule before anything renders.
-- **Checked before you see it.** Duration, freezes, black frames and loudness are verified on the finished file.
-- **Finish it in your editor.** The edit list exports to Final Cut Pro, DaVinci Resolve and Premiere Pro, with the narration on its own track.
-- **It remembers.** Episode notes carry lessons into the next run.
-- **Plain files.** A JSON config in; an MP4, a review proxy, an upload encode and an SRT out. It is FFmpeg underneath.
+Tools such as auto-editor remove silent parts from a recording. cutmaster works on a different job: a **finished voiceover**, presenter takes and graphics, assembled into one long-form episode. Two things set it apart.
+
+1. **The narration is never touched.** The voiceover is the fixed timeline. cutmaster measures it with Whisper to get word times, then places presenter shots and graphics around it. In the rendered master, the narration is the only audio.
+2. **Jump cuts are rejected before anything renders.** Each presenter clip is tagged with a camera family (front or side) and a framing (wide or tight). If two presenter shots in a row share both, the edit list fails and names the cut. [See the rule](#invisible-cuts).
+
+Two other features are useful, but not unique:
+
+- **Pro-editor export.** `export` writes the edit list as FCPXML (Final Cut Pro, DaVinci Resolve) and Premiere XML. Other tools, including auto-editor and MakeMyClip Editor, export to those editors too.
+- **Episode notes.** `notes` keeps lessons in a Markdown file that the next run prints first. video-editor-skills has a similar idea: feedback is added as lessons to `CLAUDE.md`.
+
+## Pros
+
+- **Predictable inputs and outputs.** One JSON config in; master, 720p review proxy, upload encode, SRT and the editor files out.
+- **Checked before you see it.** QC verifies duration against the narration, freezes, black frames, loudness (−14 LUFS) and true peak, and exits non-zero if anything fails.
+- **Cut to the frame.** The exports place each clip at the same frame as the render, and each file is read back and checked against the edit list.
+- **Try it without media.** The demo generates its own test footage with FFmpeg, so the whole pipeline runs in about ten seconds with nothing to download.
+- **Works with or without a bot.** The CLI is a normal tool. The `grok-bot/` folder adds a ready-made editor persona and two skills.
+- **Small and local.** Python standard library plus FFmpeg. Whisper is optional. No network calls.
+
+## How it compares
+
+Checked on 8 December 2026 against each project's README.
+
+| | Fixed narration kept intact | Script / word alignment | Hard jump-cut adjacency rule | Loudness −14 LUFS | Freeze / black QC | SRT captions | Pro-editor export | Episode notes | Grok Bot skill | Demo without media |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| **cutmaster** | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| [auto-editor](https://github.com/WyattBlue/auto-editor) | ❌ | ○ | ○ | ○ | ○ | ○ | ✅ | ○ | ○ | ○ |
+| [MakeMyClip Editor](https://github.com/MakeMyClip/editor) | ○ | ➖ | ○ | ✅ | ○ | ✅ | ✅ | ○ | ○ | ○ |
+| [Kinocut](https://github.com/KyaniteLabs/kinocut) | ○ | ○ | ○ | ✅ | ➖ | ➖ | ○ | ○ | ○ | ○ |
+| [video-editor-skills](https://github.com/appariciojunior/video-editor-skills) | ○ | ➖ | ○ | ➖ | ○ | ○ | ➖ | ✅ | ○ | ○ |
+| [VibeTube](https://github.com/mutonby/vibetube) | ○ | ➖ | ○ | ○ | ○ | ✅ | ○ | ➖ | ○ | ○ |
+| [FireRed-OpenStoryline](https://github.com/FireRedTeam/FireRed-OpenStoryline) | ❌ | ➖ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ |
+
+✅ stated &nbsp;&nbsp; ➖ partly, or in a different form &nbsp;&nbsp; ❌ its stated purpose is the opposite &nbsp;&nbsp; ○ not stated in the README
+
+"Not stated" does not mean a feature is missing. It means that README does not mention it. Sources for every cell, and what "partly" means, are in [docs/comparison.md](docs/comparison.md).
 
 ## Quick start
 
