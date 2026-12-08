@@ -30,19 +30,10 @@ Some tools, such as silence cutters, remove silent parts from a recording. cutma
 1. **The narration is never touched.** The voiceover is the fixed timeline. cutmaster measures it with Whisper to get word times, then places presenter shots and graphics around it. In the rendered master, the narration is the only audio.
 2. **Jump cuts are rejected before anything renders.** Each presenter clip is tagged with a camera family (front or side) and a framing (wide or tight). If two presenter shots in a row share both, the edit list fails and names the cut. [See the rule](#invisible-cuts).
 
-Two other features are useful, but not unique:
+Two other add-on features:
 
-- **Pro-editor export.** `export` writes the edit list as FCPXML (Final Cut Pro, DaVinci Resolve) and Premiere XML. Other kinds of tools, such as silence cutters and transcript editors, export to those editors too.
-- **Episode notes.** `notes` keeps lessons in a Markdown file that the next run prints first. Editor-skill collections have a similar idea: your feedback is saved as lessons for the next edit.
-
-## Pros
-
-- **Predictable inputs and outputs.** One JSON config in; master, 720p review proxy, upload encode, SRT and the editor files out.
-- **Checked before you see it.** QC verifies duration against the narration, freezes, black frames, loudness (−14 LUFS) and true peak, and exits non-zero if anything fails.
-- **Cut to the frame.** The exports place each clip at the same frame as the render, and each file is read back and checked against the edit list.
-- **Try it without media.** The demo generates its own test footage with FFmpeg, so the whole pipeline runs in about ten seconds with nothing to download.
-- **Works with or without a bot.** The CLI is a normal tool. The `grok-bot/` folder adds a ready-made editor persona and two skills.
-- **Small and local.** Python standard library plus FFmpeg. Whisper is optional. No network calls.
+- **Pro-editor export.** `export` writes the edit list as FCPXML (Final Cut Pro, DaVinci Resolve) and Premiere XML.
+- **Episode notes.** `notes` keeps lessons in a Markdown file that the next run prints first.
 
 ## How it compares
 
@@ -78,7 +69,7 @@ python examples/make_demo.py
 python -m cutmaster all --config examples/demo/config.json
 ```
 
-Step 3 prints the demo's episode notes, then writes the master, proxy, upload encode, SRT and the Final Cut and Premiere files to `examples/demo/out/`, and ends with `QC passed`. To use your own footage, copy `examples/config.example.json` and point it at your files. See [Configuration](#configuration).
+Step 3 lets you try the whole pipeline with no media of your own. It prints the demo's episode notes, then writes the master, proxy, upload encode, SRT and the Final Cut and Premiere files to `examples/demo/out/`, and ends with `QC passed`. To use your own footage, copy `examples/config.example.json` and point it at your files. See [Configuration](#configuration).
 
 <p align="center">
   <img src=".github/assets/demo.gif" width="820" alt="An animated pass along the timeline: the playhead moves, a caption appears at each cut, and the delivery checks light up at the end.">
@@ -96,7 +87,7 @@ Each step is one command, and `all` runs them in order.
 2. **`edl`** places graphics on their beats, fills the rest with presenter shots, and checks the cut rules.
 3. **`render`** encodes 1080p segments, joins them, mixes in the narration at −14 LUFS, and writes the master, a 720p proxy and an upload encode.
 4. **`captions`** writes an SRT from the alignment.
-5. **`qc`** checks duration, freezes, black frames and loudness, and fails loudly if anything is off.
+5. **`qc`** checks the finished master before you see it: duration against the narration, freezes, black frames, loudness and true peak. It exits non-zero if anything fails.
 
 Two more commands sit alongside. **`export`** writes the edit list as FCPXML and Premiere XML (`all` runs it before `qc`). **`notes`** keeps your lessons between episodes. Both are described below, and in more detail in [docs/how-it-works.md](docs/how-it-works.md).
 
@@ -127,7 +118,7 @@ No two consecutive presenter shots may share both camera family (front or side) 
 
 ## Use it as a Grok Bot
 
-`grok-bot/` holds a ready-made editor persona and two skills: one to onboard a channel, one to run the edit end to end.
+The CLI is a normal command-line tool, so you can use cutmaster without any bot. If you want a bot to run it, `grok-bot/` holds a ready-made editor persona and two skills: one to onboard a channel, one to run the edit end to end.
 
 1. Create a Grok Bot and paste in the persona from `grok-bot/profile.json`.
 2. Add the skills in `grok-bot/skills/` (`getting-started` and `youtube-longform-edit`).
@@ -138,7 +129,7 @@ Details: [docs/grok-bot.md](docs/grok-bot.md).
 
 ## Configuration
 
-One JSON file describes an episode. The keys you will touch most:
+One JSON file describes an episode. From it, cutmaster writes the master, a 720p review proxy, an upload encode, an SRT, and the Final Cut and Premiere files. The keys you will touch most:
 
 | Key | Default | What it does |
 | --- | --- | --- |
@@ -153,6 +144,8 @@ One JSON file describes an episode. The keys you will touch most:
 Relative paths resolve from the folder that holds the config. Every key is documented in [docs/configuration.md](docs/configuration.md), and a full example is in [examples/config.example.json](examples/config.example.json).
 
 ## Requirements
+
+The pipeline uses the Python standard library and FFmpeg, runs locally, and makes no network calls.
 
 - Python 3.10 or newer
 - FFmpeg with `libx264`, `loudnorm`, `freezedetect` and `blackdetect` (a standard build has them)
