@@ -6,6 +6,17 @@ This page backs up the table in the [README](../README.md#how-it-compares). It l
 
 "Not stated" means the README does not mention the feature. The project may still have it in its code or docs.
 
+**Labels.** The other projects are named by their use case, not by their name:
+
+| Label | Use case |
+| --- | --- |
+| Silence cutter | Removes silent or motionless parts of a recording automatically. |
+| Transcript editor | Edits talking-head recordings by their transcript: silences, retakes, captions. |
+| Agent toolkit | A set of guarded video-editing tools for AI agents. |
+| Editor skills | Skills that teach a coding agent to edit in a desktop editor. |
+| Screen recorder | Records screen and webcam, then has an agent edit and publish the result. |
+| AI video agent | Builds storylines and narration from clips through a conversation. |
+
 ## cutmaster
 
 Every cutmaster cell refers to this repository:
@@ -23,7 +34,7 @@ Every cutmaster cell refers to this repository:
 | Grok Bot skill | ✅ | `grok-bot/skills/` holds two skills and `grok-bot/profile.json` the persona. |
 | Demo without media | ✅ | `examples/make_demo.py` generates its inputs with FFmpeg. |
 
-## [auto-editor](https://github.com/WyattBlue/auto-editor)
+## Silence cutter
 
 | Feature | Status | Evidence from its README |
 | --- | --- | --- |
@@ -35,10 +46,10 @@ Every cutmaster cell refers to this repository:
 | SRT captions | ○ | Not mentioned. |
 | Pro-editor export | ✅ | "Exporting to Editors": Premiere, Resolve, Final Cut Pro, ShotCut, Kdenlive, CMX 3600 EDL. |
 | Episode notes | ○ | Not mentioned. |
-| Grok Bot skill | ○ | It lists "Skills" installed with `npx skills add WyattBlue/auto-editor`. The README does not say which agent they are for. |
+| Grok Bot skill | ○ | It lists "Skills" installed with an `npx skills add` command. The README does not say which agent they are for. |
 | Demo without media | ○ | Not mentioned. |
 
-## [MakeMyClip Editor](https://github.com/MakeMyClip/editor)
+## Transcript editor
 
 | Feature | Status | Evidence from its README |
 | --- | --- | --- |
@@ -53,7 +64,7 @@ Every cutmaster cell refers to this repository:
 | Grok Bot skill | ○ | It is a Claude Code skill and an MCP server. Grok Bot is not mentioned. |
 | Demo without media | ○ | Its example scripts "run each recipe, or cut a short, on your own recording." It does not describe a demo that works without media. |
 
-## [Kinocut](https://github.com/KyaniteLabs/kinocut)
+## Agent toolkit
 
 | Feature | Status | Evidence from its README |
 | --- | --- | --- |
@@ -62,13 +73,13 @@ Every cutmaster cell refers to this repository:
 | Hard jump-cut adjacency rule | ○ | Not mentioned. |
 | Loudness −14 LUFS | ✅ | "...then normalize to -14 LUFS." |
 | Freeze / black QC | ➖ | "Quality gates catch black frames, silence and bad loudness before you see the cut." Black frames are covered; frozen frames are not mentioned. |
-| SRT captions | ➖ | `kino.ai_transcribe(clip.output_path, output_srt="captions.srt")` and "subtitle sidecars". It shows an SRT as an option, and captions are mainly burned in. |
+| SRT captions | ➖ | Its Python example writes `captions.srt`. and "subtitle sidecars". It shows an SRT as an option, and captions are mainly burned in. |
 | Pro-editor export | ○ | Not mentioned. |
 | Episode notes | ○ | Its "Video Receipt" records what was asked and what ran. That is a record of one job, not lessons carried to the next. |
 | Grok Bot skill | ○ | It is an MCP server for agents such as Claude Code and Codex. Grok Bot is not mentioned. |
 | Demo without media | ○ | Not mentioned. |
 
-## [video-editor-skills](https://github.com/appariciojunior/video-editor-skills)
+## Editor skills
 
 | Feature | Status | Evidence from its README |
 | --- | --- | --- |
@@ -83,7 +94,7 @@ Every cutmaster cell refers to this repository:
 | Grok Bot skill | ○ | It is a set of Claude Code skills. Grok Bot is not mentioned. |
 | Demo without media | ○ | Not mentioned. |
 
-## [VibeTube](https://github.com/mutonby/vibetube)
+## Screen recorder
 
 | Feature | Status | Evidence from its README |
 | --- | --- | --- |
@@ -98,7 +109,7 @@ Every cutmaster cell refers to this repository:
 | Grok Bot skill | ○ | It hands work to "Claude Code or Codex". Grok Bot is not mentioned. |
 | Demo without media | ○ | Not mentioned. |
 
-## [FireRed-OpenStoryline](https://github.com/FireRedTeam/FireRed-OpenStoryline)
+## AI video agent
 
 | Feature | Status | Evidence from its README |
 | --- | --- | --- |

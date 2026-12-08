@@ -25,15 +25,15 @@
 
 ## What makes cutmaster different
 
-Tools such as auto-editor remove silent parts from a recording. cutmaster works on a different job: a **finished voiceover**, presenter takes and graphics, assembled into one long-form episode. Two things set it apart.
+Some tools, such as silence cutters, remove silent parts from a recording. cutmaster works on a different job: a **finished voiceover**, presenter takes and graphics, assembled into one long-form episode. Two things set it apart.
 
 1. **The narration is never touched.** The voiceover is the fixed timeline. cutmaster measures it with Whisper to get word times, then places presenter shots and graphics around it. In the rendered master, the narration is the only audio.
 2. **Jump cuts are rejected before anything renders.** Each presenter clip is tagged with a camera family (front or side) and a framing (wide or tight). If two presenter shots in a row share both, the edit list fails and names the cut. [See the rule](#invisible-cuts).
 
 Two other features are useful, but not unique:
 
-- **Pro-editor export.** `export` writes the edit list as FCPXML (Final Cut Pro, DaVinci Resolve) and Premiere XML. Other tools, including auto-editor and MakeMyClip Editor, export to those editors too.
-- **Episode notes.** `notes` keeps lessons in a Markdown file that the next run prints first. video-editor-skills has a similar idea: feedback is added as lessons to `CLAUDE.md`.
+- **Pro-editor export.** `export` writes the edit list as FCPXML (Final Cut Pro, DaVinci Resolve) and Premiere XML. Other kinds of tools, such as silence cutters and transcript editors, export to those editors too.
+- **Episode notes.** `notes` keeps lessons in a Markdown file that the next run prints first. Editor-skill collections have a similar idea: your feedback is saved as lessons for the next edit.
 
 ## Pros
 
@@ -51,12 +51,12 @@ Checked on 8 December 2026 against each project's README.
 | | Fixed narration kept intact | Script / word alignment | Hard jump-cut adjacency rule | Loudness −14 LUFS | Freeze / black QC | SRT captions | Pro-editor export | Episode notes | Grok Bot skill | Demo without media |
 |---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
 | **cutmaster** | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| [auto-editor](https://github.com/WyattBlue/auto-editor) | ❌ | ○ | ○ | ○ | ○ | ○ | ✅ | ○ | ○ | ○ |
-| [MakeMyClip Editor](https://github.com/MakeMyClip/editor) | ○ | ➖ | ○ | ✅ | ○ | ✅ | ✅ | ○ | ○ | ○ |
-| [Kinocut](https://github.com/KyaniteLabs/kinocut) | ○ | ○ | ○ | ✅ | ➖ | ➖ | ○ | ○ | ○ | ○ |
-| [video-editor-skills](https://github.com/appariciojunior/video-editor-skills) | ○ | ➖ | ○ | ➖ | ○ | ○ | ➖ | ✅ | ○ | ○ |
-| [VibeTube](https://github.com/mutonby/vibetube) | ○ | ➖ | ○ | ○ | ○ | ✅ | ○ | ➖ | ○ | ○ |
-| [FireRed-OpenStoryline](https://github.com/FireRedTeam/FireRed-OpenStoryline) | ❌ | ➖ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ |
+| Silence cutter | ❌ | ○ | ○ | ○ | ○ | ○ | ✅ | ○ | ○ | ○ |
+| Transcript editor | ○ | ➖ | ○ | ✅ | ○ | ✅ | ✅ | ○ | ○ | ○ |
+| Agent toolkit | ○ | ○ | ○ | ✅ | ➖ | ➖ | ○ | ○ | ○ | ○ |
+| Editor skills | ○ | ➖ | ○ | ➖ | ○ | ○ | ➖ | ✅ | ○ | ○ |
+| Screen recorder | ○ | ➖ | ○ | ○ | ○ | ✅ | ○ | ➖ | ○ | ○ |
+| AI video agent | ❌ | ➖ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ |
 
 ✅ stated &nbsp;&nbsp; ➖ partly, or in a different form &nbsp;&nbsp; ❌ its stated purpose is the opposite &nbsp;&nbsp; ○ not stated in the README
 
