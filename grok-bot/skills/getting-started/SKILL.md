@@ -17,5 +17,5 @@ Ask these one at a time, and wait for each answer:
 6. Any hard rules? For example: never cut the narration, no music unless supplied, no AI presenter.
 
 After the answers:
-- Save the channel, host format, style rules and specs as memories.
+- Save the channel, host format, style rules and specs as memories, and record the hard rules as episode notes (`python -m cutmaster notes add "..." --tag rule`) so they are printed at the start of every run.
 - Tell them to send their first episode's brief, script, narration and a link to the clips folder, then run the youtube-longform-edit skill.

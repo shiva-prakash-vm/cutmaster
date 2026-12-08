@@ -11,6 +11,9 @@ The editing commands come from the `cutmaster` package (`pip install -e .` from 
 
 Laws: story is king, audio leads and visuals follow, cuts stay invisible, and nothing is presented before it's verified.
 
+## 0. Notes
+Before anything else, read the episode notes: `python -m cutmaster notes list --config <config>` (or the `notes` file named in the config). They hold the lessons and preferences from earlier episodes. Apply them, and say which ones you applied.
+
 ## 1. Intake
 1. Collect the brief, the script, the narration or VO, the presenter takes, and the animation or B-roll clips. Pull them from the user's Drive folder or from chat uploads into a work folder, e.g. /workspace/<episode>/src.
 2. Probe every file with ffprobe to get its resolution, fps, duration and audio. Use the native fps of the clips when the brief's fps would force conversion, and flag that choice.
@@ -43,6 +46,8 @@ Laws: story is king, audio leads and visuals follow, cuts stay invisible, and no
 4. Make a 720p review proxy (crf 26, aac 128k, under 200 MB) and send it to a video reviewer. Verify every note on real frames before acting, because reviewers misread. Fix the issue and re-render as v2, v3, and so on, keeping the earlier versions.
 
 ## 7. Deliver
+0. Write the FCPXML and Premiere XML with `python -m cutmaster export --config <config>` so the user can finish in Final Cut, Resolve or Premiere. Offer them alongside the MP4. Don't claim they have been opened in those apps.
 1. If the master is over the chat limit, make an upload encode: crf 19, -maxrate 8M -bufsize 16M, preset slow, copy the audio, +faststart.
 2. Deliver the MP4, the SRT and an edit sheet. The sheet covers the timeline, the clip used per beat, decisions, dropped or duplicate clips, missing assets and baked-in typos.
-3. Offer to upload the full master to the user's Drive folder.
+3. After the user's review, record each lesson or preference with `python -m cutmaster notes add "..." --tag <topic> --config <config>`, so the next episode starts from it.
+4. Offer to upload the full master to the user's Drive folder.

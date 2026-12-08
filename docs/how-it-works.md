@@ -1,6 +1,6 @@
 # How it works
 
-cutmaster is five commands that share one JSON config. Each reads the files the one before it wrote, so you can run them one at a time or all at once with `python -m cutmaster all`.
+cutmaster is five steps that share one JSON config, plus two helpers (`export` and `notes`). Each reads the files the one before it wrote, so you can run them one at a time or all at once with `python -m cutmaster all`.
 
 ```
 narration + script ──► align ──► alignment.json ──► captions ──► episode.srt
@@ -59,6 +59,11 @@ Checks the finished master and exits non-zero if anything fails:
 
 The report is written to `build/qc_report.json`.
 
+## Helpers
+
+- **`export`** writes the edit list as FCPXML and Premiere XML so you can finish by hand. `all` runs it after `captions`. See [export.md](export.md).
+- **`notes`** records lessons in a Markdown file. `all` prints them before it starts and saves them in `build/run_report.json`. See [notes.md](notes.md).
+
 ## Invisible cuts
 
 A jump cut happens when two shots of the same person look almost identical, so the picture seems to skip. cutmaster avoids it with one rule: tag each presenter clip with a camera `family` (`front` or `side`) and a `framing` (`wide` or `tight`), and never put two clips with the same pair next to each other.
@@ -76,7 +81,7 @@ Graphics between presenter shots reset the rule, since the picture changes compl
 
 | Path | Purpose |
 | --- | --- |
-| `build/` | Intermediate files: rendered segments, `alignment.json`, loudness and QC reports. Safe to delete. |
+| `build/` | Intermediate files: rendered segments, `alignment.json`, loudness, QC and run reports. Safe to delete. |
 | `out/` | Final deliverables. |
 
 Both folders are relative to the config file, and both are ignored by git.

@@ -25,6 +25,7 @@ An episode is described by one JSON file. Start from [`examples/config.example.j
 | `fade_out` | 1.0 | Seconds of fade at the end of the last segment. `0` turns it off. |
 | `hold_max` | 1.6 | Longest allowed hold of a graphic's last frame, in seconds. |
 | `unique_animations` | `true` | Reject an edit list that uses the same graphic twice. |
+| `notes` | none | Markdown file of episode notes. `all` prints it first. See [notes.md](notes.md). |
 | `whisper_model` | `medium` | Whisper model for `align`. |
 | `language` | none | Language code passed to Whisper, for example `en`. |
 | `whisper_prompt` | empty | Optional prompt that biases Whisper toward names and terms. |
@@ -69,3 +70,6 @@ Every command takes `--config`. Other options are listed by `python -m cutmaster
 | `render` | `--only 2,3` | Re-render only these segments. |
 | `edl` | `--skip-probe` | Check the rules without reading media files. |
 | `qc` | `--json report.json` | Also write the QC report to a file. |
+| `all` | `--skip-export` | Do not write the FCPXML and Premiere XML. |
+| `export` | `--format`, `--output-dir` | `fcpxml`, `premiere` or `all`, and where to write. |
+| `notes` | `add TEXT --tag T`, `list --tag T --last N` | Add or list notes. `--file` picks the file. |

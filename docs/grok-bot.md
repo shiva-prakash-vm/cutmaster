@@ -41,10 +41,11 @@ The skill calls the same commands you would:
 python -m cutmaster edl      --config episode/config.json
 python -m cutmaster render   --config episode/config.json
 python -m cutmaster captions --config episode/config.json
+python -m cutmaster export  --config episode/config.json
 python -m cutmaster qc       --config episode/config.json
 ```
 
-It builds `config.json` from your brief, script, narration and clips, so you do not write it by hand.
+Before the first step it reads the episode notes (`python -m cutmaster notes list`), and after a review it records new lessons with `notes add`. It builds `config.json` from your brief, script, narration and clips, so you do not write it by hand.
 
 ## Making it yours
 

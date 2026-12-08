@@ -26,6 +26,8 @@
 - **The narration is the clock.** It is never cut or retimed. Graphics and presenter shots are placed around it.
 - **No jump cuts.** Every edit list is checked against one rule before anything renders.
 - **Checked before you see it.** Duration, freezes, black frames and loudness are verified on the finished file.
+- **Finish it in your editor.** The edit list exports to Final Cut Pro, DaVinci Resolve and Premiere Pro, with the narration on its own track.
+- **It remembers.** Episode notes carry lessons into the next run.
 - **Plain files.** A JSON config in; an MP4, a review proxy, an upload encode and an SRT out. It is FFmpeg underneath.
 
 ## Quick start
@@ -44,7 +46,7 @@ python examples/make_demo.py
 python -m cutmaster all --config examples/demo/config.json
 ```
 
-Step 3 writes `demo_master.mp4`, `demo_proxy.mp4`, `demo_upload.mp4` and `demo.srt` to `examples/demo/out/`, then prints `QC passed`. To use your own footage, copy `examples/config.example.json` and point it at your files. See [Configuration](#configuration).
+Step 3 prints the demo's episode notes, then writes the master, proxy, upload encode, SRT and the Final Cut and Premiere files to `examples/demo/out/`, and ends with `QC passed`. To use your own footage, copy `examples/config.example.json` and point it at your files. See [Configuration](#configuration).
 
 <p align="center">
   <img src=".github/assets/demo.gif" width="820" alt="An animated pass along the timeline: the playhead moves, a caption appears at each cut, and the delivery checks light up at the end.">
@@ -56,7 +58,7 @@ Step 3 writes `demo_master.mp4`, `demo_proxy.mp4`, `demo_upload.mp4` and `demo.s
   <img src=".github/assets/pipeline.png" width="640" alt="Inputs (script, narration, presenter, graphics) flow through Align, Edit list, Render, Loudness and QC to the deliverables.">
 </p>
 
-Each step is one command. `all` runs them in order.
+Each step is one command, and `all` runs them in order.
 
 1. **`align`** measures the narration with Whisper and maps each script line to word times.
 2. **`edl`** places graphics on their beats, fills the rest with presenter shots, and checks the cut rules.
@@ -64,7 +66,24 @@ Each step is one command. `all` runs them in order.
 4. **`captions`** writes an SRT from the alignment.
 5. **`qc`** checks duration, freezes, black frames and loudness, and fails loudly if anything is off.
 
-More detail is in [docs/how-it-works.md](docs/how-it-works.md).
+Two more commands sit alongside. **`export`** writes the edit list as FCPXML and Premiere XML (`all` runs it before `qc`). **`notes`** keeps your lessons between episodes. Both are described below, and in more detail in [docs/how-it-works.md](docs/how-it-works.md).
+
+### Export to a pro editor
+
+```bash
+python -m cutmaster export --config examples/demo/config.json   # --format fcpxml | premiere | all
+```
+
+This writes `<name>.fcpxml` (Final Cut Pro; DaVinci Resolve imports it too) and `<name>_premiere.xml` (Premiere Pro). Both hold the same timeline as the render: presenter and graphic clips cut to the frame, with the narration on its own audio track. Source files are referenced by path, so keep them where they are. Each file is read back and checked against the edit list before the command finishes. See [docs/export.md](docs/export.md).
+
+### Episode notes
+
+```bash
+python -m cutmaster notes add "Hold wide shots a beat longer after a graphic" --tag pacing
+python -m cutmaster notes list
+```
+
+Notes live in a plain Markdown file. Set `"notes": "episode_notes.md"` in the config and `all` prints them before it starts and records them in `build/run_report.json`. See [docs/notes.md](docs/notes.md).
 
 ## Invisible cuts
 
@@ -97,6 +116,7 @@ One JSON file describes an episode. The keys you will touch most:
 | `cuts` | required | The edit list: a start time, a clip, and an in-point for each cut. |
 | `width`, `height`, `fps` | 1920, 1080, 24 | Output frame size and rate. |
 | `loudness_i`, `loudness_tp` | −14, −1.0 | Target loudness (LUFS) and true-peak ceiling (dBTP). |
+| `notes` | none | Markdown file of episode notes, printed at the start of `all`. |
 
 Relative paths resolve from the folder that holds the config. Every key is documented in [docs/configuration.md](docs/configuration.md), and a full example is in [examples/config.example.json](examples/config.example.json).
 

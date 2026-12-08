@@ -24,6 +24,12 @@ A stretch of the master has no motion for half a second or more. Often it is a g
 **Where do relative paths come from?**
 The folder that holds the config file, not your current directory.
 
+**Can I finish the edit in Final Cut, Resolve or Premiere?**
+Yes. `python -m cutmaster export` writes FCPXML and Premiere XML with the narration on its own track. See [export.md](export.md).
+
+**How do I make the next episode better?**
+Add a note after each review with `python -m cutmaster notes add`, and set `notes` in the config. `all` prints the notes first. See [notes.md](notes.md).
+
 **Can I add music?**
 Not in this version. The master contains the narration only. Add music in your editor afterwards, or mix it into the narration file first.
 

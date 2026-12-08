@@ -21,7 +21,7 @@ python examples/make_demo.py
 python -m cutmaster all --config examples/demo/config.json
 ```
 
-A good change leaves that run ending in `QC passed`. If you touch a command's options, run `python -m cutmaster <command> --help` and keep the docs in `docs/` in step.
+Then run the unit tests with `python -m unittest discover -s tests`. A good change leaves the demo ending in `QC passed` and the tests green. If you touch a command's options, run `python -m cutmaster <command> --help` and keep the docs in `docs/` in step.
 
 ## Pull requests
 
