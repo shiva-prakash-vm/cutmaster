@@ -101,6 +101,7 @@ def main() -> None:
         "script": "script.txt",
         "work_dir": "build",
         "out_dir": "out",
+        "notes": "episode_notes.md",
         "clips": {
             "host_front_wide": {"path": "src/host_front_wide.mp4", "kind": "presenter", "family": "front", "framing": "wide"},
             "host_side_wide": {"path": "src/host_side_wide.mp4", "kind": "presenter", "family": "side", "framing": "wide"},

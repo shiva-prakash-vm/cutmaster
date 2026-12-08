@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE fcpxml>
+<fcpxml version="1.9">
+  <resources>
+    <format id="r1" name="FFVideoFormat720p24" frameDuration="1/24s" width="1280" height="720" colorSpace="1-1-1 (Rec. 709)"/>
+    <asset id="r2" name="host_front_wide" start="0s" duration="12/1s" hasVideo="1" format="r1" videoSources="1" src="file:///path/to/cutmaster/examples/demo/src/host_front_wide.mp4"/>
+    <asset id="r3" name="host_side_wide" start="0s" duration="12/1s" hasVideo="1" format="r1" videoSources="1" src="file:///path/to/cutmaster/examples/demo/src/host_side_wide.mp4"/>
+    <asset id="r4" name="graphic_01" start="0s" duration="12/1s" hasVideo="1" format="r1" videoSources="1" src="file:///path/to/cutmaster/examples/demo/src/graphic_01.mp4"/>
+    <asset id="r5" name="host_front_tight" start="0s" duration="12/1s" hasVideo="1" format="r1" videoSources="1" src="file:///path/to/cutmaster/examples/demo/src/host_front_tight.mp4"/>
+    <asset id="r6" name="graphic_02" start="0s" duration="12/1s" hasVideo="1" format="r1" videoSources="1" src="file:///path/to/cutmaster/examples/demo/src/graphic_02.mp4"/>
+    <asset id="r7" name="Narration (master)" start="0s" duration="12/1s" hasAudio="1" audioSources="1" audioChannels="1" audioRate="48000" src="file:///path/to/cutmaster/examples/demo/src/narration.wav"/>
+  </resources>
+  <library>
+    <event name="cutmaster">
+      <project name="demo">
+        <sequence format="r1" duration="288/24s" tcStart="0s" tcFormat="NDF" audioLayout="stereo" audioRate="48k">
+          <spine>
+            <asset-clip ref="r2" offset="0s" name="host_front_wide" start="0s" duration="72/24s" format="r1" tcFormat="NDF">
+              <note>opening</note>
+              <asset-clip ref="r7" lane="-1" offset="0s" name="Narration (master)" start="0s" duration="288/24s" audioRole="dialogue"/>
+            </asset-clip>
+            <asset-clip ref="r3" offset="72/24s" name="host_side_wide" start="24/24s" duration="72/24s" format="r1" tcFormat="NDF">
+              <note>angle change</note>
+            </asset-clip>
+            <asset-clip ref="r4" offset="144/24s" name="graphic_01" start="0s" duration="48/24s" format="r1" tcFormat="NDF">
+              <note>graphic on the beat</note>
+            </asset-clip>
+            <asset-clip ref="r5" offset="192/24s" name="host_front_tight" start="12/24s" duration="48/24s" format="r1" tcFormat="NDF">
+              <note>closer</note>
+              <adjust-transform scale="1.3 1.3"/>
+            </asset-clip>
+            <asset-clip ref="r6" offset="240/24s" name="graphic_02" start="0s" duration="48/24s" format="r1" tcFormat="NDF">
+              <note>second graphic</note>
+            </asset-clip>
+          </spine>
+        </sequence>
+      </project>
+    </event>
+  </library>
+</fcpxml>

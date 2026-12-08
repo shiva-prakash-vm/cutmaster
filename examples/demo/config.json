@@ -7,6 +7,7 @@
   "script": "script.txt",
   "work_dir": "build",
   "out_dir": "out",
+  "notes": "episode_notes.md",
   "clips": {
     "host_front_wide": {
       "path": "src/host_front_wide.mp4",
