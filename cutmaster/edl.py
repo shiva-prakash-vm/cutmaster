@@ -80,11 +80,20 @@ def segments(cfg: dict[str, Any], *, probe: bool = True) -> list[dict[str, Any]]
     clips = clip_map(cfg)
     cuts = cut_list(cfg)
     end = float(cfg.get("end") or cuts[-1]["t"])
+    for i, cut in enumerate(cuts):
+        if cut["clip"] not in clips:
+            raise SystemExit(f"cut {i} refers to unknown clip '{cut['clip']}'")
+    if probe:
+        used = dict.fromkeys(resolve_path(clips[cut["clip"]]["path"]) for cut in cuts)
+        missing = [str(path) for path in used if not path.exists()]
+        if missing:
+            raise SystemExit(
+                f"missing media ({len(missing)} file{'s' if len(missing) != 1 else ''}); "
+                "check the clip paths in your config:\n  " + "\n  ".join(missing)
+            )
     out: list[dict[str, Any]] = []
     for i, cut in enumerate(cuts):
         name = cut["clip"]
-        if name not in clips:
-            raise SystemExit(f"cut {i} refers to unknown clip '{name}'")
         clip = clips[name]
         path = resolve_path(clip["path"])
         t0 = float(cut["t"])
