@@ -34,12 +34,23 @@ def tokens(text: str) -> list[str]:
     return re.findall(r"\w+", text.lower(), flags=re.UNICODE)
 
 
-def transcribe(wav: Path, model_name: str, language: str | None, prompt: str, cpu_only: bool) -> dict[str, Any]:
+WHISPER_MISSING = """\
+Whisper is not installed, so `align` cannot run. Options:
+  1. Install it:  pip install -e ".[align]"   (run from the cutmaster folder, inside your virtualenv)
+  2. Skip alignment: add --skip-align to `all`. Everything runs except the SRT captions.
+  3. Bring your own: put an alignment.json in the work folder (see docs/faq.md)."""
+
+
+def require_whisper() -> Any:
     try:
         import whisper
     except ImportError as exc:
-        raise SystemExit("openai-whisper is required for alignment: pip install openai-whisper") from exc
+        raise SystemExit(WHISPER_MISSING) from exc
+    return whisper
 
+
+def transcribe(wav: Path, model_name: str, language: str | None, prompt: str, cpu_only: bool) -> dict[str, Any]:
+    whisper = require_whisper()
     kwargs: dict[str, Any] = {}
     if cpu_only:
         kwargs["device"] = "cpu"
@@ -218,6 +229,7 @@ def main(argv: list[str] | None = None) -> None:
     language = args.language if args.language is not None else cfg.get("language")
     prompt = args.prompt if args.prompt is not None else cfg.get("whisper_prompt", "")
 
+    require_whisper()  # fail early, before any audio is converted
     wav = wav16k(src, work_dir(cfg) / "narration_16k.wav")
     print(f"transcribing {src} with whisper model {model_name} ...")
     result = transcribe(wav, model_name, language, prompt, args.cpu)

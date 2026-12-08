@@ -5,11 +5,11 @@ Notes are how an episode teaches the next one. Record what a reviewer said, what
 ## Use
 
 ```
-python -m cutmaster notes add "Hold wide shots a beat longer after a graphic" --tag pacing
-python -m cutmaster notes add "Loudness felt low on phones"
-python -m cutmaster notes list
-python -m cutmaster notes list --tag pacing
-python -m cutmaster notes list --last 3
+python -m cutmaster notes add "Hold wide shots a beat longer after a graphic" --tag pacing --config my-episode/config.json
+python -m cutmaster notes add "Loudness felt low on phones" --config my-episode/config.json
+python -m cutmaster notes list --config my-episode/config.json
+python -m cutmaster notes list --tag pacing --config my-episode/config.json
+python -m cutmaster notes list --last 3 --config my-episode/config.json
 ```
 
 Which file is used, in order:
@@ -17,6 +17,8 @@ Which file is used, in order:
 1. `--file path/to/notes.md`
 2. the `notes` key in the config, via `--config` or in an `all` run
 3. `episode_notes.md` in the current folder
+
+Pass `--config` so notes go in the episode's own file. Without it, they land in `episode_notes.md` wherever you run the command.
 
 Relative paths in the config resolve from the config's folder, as for every other path.
 

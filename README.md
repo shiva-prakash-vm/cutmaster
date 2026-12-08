@@ -58,8 +58,10 @@ Checked on 8 December 2026 against each project's README.
 You need Python 3.10+ and [FFmpeg](https://ffmpeg.org/download.html) on your `PATH`.
 
 ```bash
-# 1. Install
+# 1. Install, in a virtual environment (required on current Debian, Ubuntu and macOS Python)
 git clone https://github.com/shiva-prakash-vm/cutmaster.git && cd cutmaster
+python3 -m venv .venv            # Windows: py -m venv .venv
+source .venv/bin/activate        # Windows: .\.venv\Scripts\activate
 pip install -e .
 
 # 2. Generate a tiny synthetic episode (made with FFmpeg, nothing to download)
@@ -69,11 +71,49 @@ python examples/make_demo.py
 python -m cutmaster all --config examples/demo/config.json
 ```
 
-Step 3 lets you try the whole pipeline with no media of your own. It prints the demo's episode notes, then writes the master, proxy, upload encode, SRT and the Final Cut and Premiere files to `examples/demo/out/`, and ends with `QC passed`. To use your own footage, copy `examples/config.example.json` and point it at your files. See [Configuration](#configuration).
+Once the environment is active, your prompt shows `(.venv)` and `python` and `pip` work as written below. In a new terminal, run the `source` line again before using cutmaster.
+
+Step 3 lets you try the whole pipeline with no media of your own. It prints the demo's episode notes, then writes the master, proxy, upload encode, SRT and the Final Cut and Premiere files to `examples/demo/out/`, and ends with `QC passed`. To use your own footage, see [Use your own footage](#use-your-own-footage).
 
 <p align="center">
   <img src=".github/assets/demo.gif" width="820" alt="An animated pass along the timeline: the playhead moves, a caption appears at each cut, and the delivery checks light up at the end.">
 </p>
+
+## Use your own footage
+
+Run these from the `cutmaster` folder, with the virtual environment active.
+
+1. **Make a folder for the episode** and start from the example config. The example is a starting point: its clip names, paths and cut times are placeholders.
+
+   ```bash
+   mkdir -p my-episode/src
+   cp examples/config.example.json my-episode/config.json
+   ```
+
+2. **Put your media in `my-episode/src/`**: the finished voiceover as `narration.wav` (any format FFmpeg reads works, if you change the path), a `script.txt` with one beat per line, your presenter takes and your graphics.
+
+3. **Edit `my-episode/config.json`.** You must rewrite two parts for your footage:
+   - `clips`: one entry per file, with its `path` and `kind` (`presenter` or `animation`). Presenter clips also need a `family` (`front` or `side`) and `framing` (`wide` or `tight`).
+   - `cuts`: the edit list. Each cut gives a start time `t` in seconds, the `clip` to show, and `src_in`, where to start inside that clip.
+
+   Then set `end` to the narration length in seconds: `ffprobe -v error -show_entries format=duration -of csv=p=0 my-episode/src/narration.wav`. Every key is explained in [docs/configuration.md](docs/configuration.md).
+
+4. **Check the edit list** before rendering. It names missing files, cuts that run past a clip's end, and back-to-back shots that would jump:
+
+   ```bash
+   python -m cutmaster edl --config my-episode/config.json
+   ```
+
+5. **Run the pipeline.** Captions need Whisper, which is optional:
+
+   ```bash
+   pip install -e ".[align]"                                # once; adds Whisper (a large download)
+   python -m cutmaster all --config my-episode/config.json
+   ```
+
+   The first run downloads a Whisper model. To skip Whisper, add `--skip-align`: everything runs except the SRT captions, and a warning says so. If you already have an `alignment.json` in `my-episode/build/`, `all` uses it.
+
+   Results land in `my-episode/out/`. Your episode's notes go in `my-episode/episode_notes.md` (see [Episode notes](#episode-notes)).
 
 ## How it works
 
@@ -85,7 +125,7 @@ Each step is one command, and `all` runs them in order.
 
 1. **`align`** measures the narration with Whisper and maps each script line to word times.
 2. **`edl`** places graphics on their beats, fills the rest with presenter shots, and checks the cut rules.
-3. **`render`** encodes 1080p segments, joins them, mixes in the narration at −14 LUFS, and writes the master, a 720p proxy and an upload encode.
+3. **`render`** encodes the segments at the config's frame size (1080p by default), joins them, mixes in the narration at −14 LUFS, and writes the master, an upload encode and a 720p review proxy.
 4. **`captions`** writes an SRT from the alignment.
 5. **`qc`** checks the finished master before you see it: duration against the narration, freezes, black frames, loudness and true peak. It exits non-zero if anything fails.
 
@@ -102,11 +142,11 @@ This writes `<name>.fcpxml` (Final Cut Pro; DaVinci Resolve imports it too) and 
 ### Episode notes
 
 ```bash
-python -m cutmaster notes add "Hold wide shots a beat longer after a graphic" --tag pacing
-python -m cutmaster notes list
+python -m cutmaster notes list --config examples/demo/config.json                 # the demo's three notes
+python -m cutmaster notes add "Hold wide shots a beat longer after a graphic" --tag pacing --config my-episode/config.json
 ```
 
-Notes live in a plain Markdown file. Set `"notes": "episode_notes.md"` in the config and `all` prints them before it starts and records them in `build/run_report.json`. See [docs/notes.md](docs/notes.md).
+Always pass `--config`: notes live in the file named by the config's `notes` key. Without it, they go to `episode_notes.md` in the current folder. Set `"notes": "episode_notes.md"` in the config and `all` prints them before it starts and records them in `build/run_report.json`. See [docs/notes.md](docs/notes.md).
 
 ## Invisible cuts
 
@@ -127,7 +167,7 @@ The CLI is a normal command-line tool, so you can use cutmaster without any agen
 | Antigravity | Open the repository. It reads `AGENTS.md` and `.agents/skills/`. | Type `/youtube-longform-edit`. |
 | Grok Bot | Paste the persona from `grok-bot/profile.json` and add the two skills. | Start a chat. |
 
-Install cutmaster where the agent works (`pip install -e ".[align]"`, plus FFmpeg). To use the skills from another folder, run `python scripts/install_skills.py --tool claude|codex|antigravity`. The agent reads the episode notes first, keeps the narration intact, applies the adjacency rule, and does not hand over a render until QC passes.
+Install cutmaster where the agent works (the [Quick start](#quick-start) steps, then `pip install -e ".[align]"` if you want captions, plus FFmpeg). To use the skills from another folder, run `python scripts/install_skills.py --tool claude` (or `--tool codex`, `--tool antigravity`, `--tool all`). The agent reads the episode notes first, keeps the narration intact, applies the adjacency rule, and does not hand over a render until QC passes.
 
 Details: [docs/agents.md](docs/agents.md) and [docs/grok-bot.md](docs/grok-bot.md).
 
@@ -145,17 +185,17 @@ One JSON file describes an episode. From it, cutmaster writes the master, a 720p
 | `loudness_i`, `loudness_tp` | −14, −1.0 | Target loudness (LUFS) and true-peak ceiling (dBTP). |
 | `notes` | none | Markdown file of episode notes, printed at the start of `all`. |
 
-Relative paths resolve from the folder that holds the config. Every key is documented in [docs/configuration.md](docs/configuration.md), and a full example is in [examples/config.example.json](examples/config.example.json).
+Relative paths resolve from the folder that holds the config. Every key is documented in [docs/configuration.md](docs/configuration.md). [examples/config.example.json](examples/config.example.json) is a starter: replace its clips and cut times with your own (see [Use your own footage](#use-your-own-footage)), and [examples/demo/config.json](examples/demo/config.json) is a complete working one.
 
 ## Requirements
 
-The pipeline uses the Python standard library and FFmpeg, runs locally, and makes no network calls.
+The pipeline uses the Python standard library and FFmpeg and runs locally. It makes no network calls, except that Whisper downloads its model the first time `align` runs.
 
 - Python 3.10 or newer
 - FFmpeg with `libx264`, `loudnorm`, `freezedetect` and `blackdetect` (a standard build has them)
-- Optional, for `align` only: `pip install -e ".[align]"` to add [Whisper](https://github.com/openai/whisper)
+- Optional, for `align` (and so the SRT captions) only: `pip install -e ".[align]"` to add [Whisper](https://github.com/openai/whisper)
 
-The synthetic demo skips Whisper, so you can try everything else without it.
+The synthetic demo skips Whisper, so you can try everything else without it. With your own footage, `all --skip-align` does the same and leaves out only the captions.
 
 ## Contributing
 

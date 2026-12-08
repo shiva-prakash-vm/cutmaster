@@ -15,7 +15,7 @@ A YouTube episode is usually a spoken track with pictures laid over it. cutmaste
 
 Runs Whisper over the narration to get word timestamps, then maps each line of your script onto those words. Each line's start and end are snapped to the nearest speech onset and offset, so a cut lands on the breath rather than mid-word.
 
-- Needs the optional `openai-whisper` package: `pip install -e ".[align]"`.
+- Needs the optional `openai-whisper` package: `pip install -e ".[align]"`. The first run downloads a Whisper model. Without it, run `all --skip-align` to leave out the captions.
 - Writes `build/alignment.json`.
 - If you have no script, it falls back to Whisper's own segments.
 
@@ -46,7 +46,7 @@ Turns your `cuts` into a checked edit list and prints it. It fails before any re
 
 ## 4. `captions`
 
-Writes `out/<name>.srt` from the alignment. Long lines are split at sentence breaks, preferably on a pause in the narration, and wrapped to two lines of about 42 characters.
+Writes `out/<name>.srt` from the alignment. Long lines are split at sentence breaks, preferably on a pause in the narration, and wrapped to two lines of about 42 characters. It needs `alignment.json`; `all --skip-align` skips this step, with a warning, when the file is missing.
 
 ## 5. `qc`
 

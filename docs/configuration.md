@@ -2,6 +2,16 @@
 
 An episode is described by one JSON file. Start from [`examples/config.example.json`](../examples/config.example.json) or the working [`examples/demo/config.json`](../examples/demo/config.json).
 
+**Make the example yours.** The example is a starter, not a working episode. Its clip names, file paths and cut times are placeholders, so rewrite `clips` and `cuts` for your footage and set `end` to the narration length in seconds. Unknown keys, such as `_readme`, are ignored. The README has a short [walkthrough](../README.md#use-your-own-footage).
+
+| Part | What to change |
+| --- | --- |
+| `narration`, `script` | Paths to your voiceover and your script. |
+| `clips` | One entry per media file: a name you choose, its `path`, and its `kind`. Presenter clips need `family` and `framing`. |
+| `cuts` | Your edit list: when each shot starts (`t`), which clip it shows, and where to start inside it (`src_in`). Cut times must fit your narration. |
+| `end` | The narration length. The last cut runs until this time. |
+| `joins`, `last_good` | Optional. Leave them out unless a clip has a take join or a graphic that ends early. See [Clips](#clips). |
+
 **Paths.** A relative path resolves from the folder that holds the config file, so a config works from any working directory.
 
 ## Top-level keys

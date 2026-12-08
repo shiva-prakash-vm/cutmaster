@@ -25,6 +25,10 @@ out/
 build/
 examples/demo/src/
 
+# Your own episode folder from the README walkthrough, and stray notes
+/my-episode/
+/episode_notes.md
+
 # README images are the exception: they are synthetic, not footage
 !/.github/assets/
 !/.github/assets/**

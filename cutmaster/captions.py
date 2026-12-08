@@ -102,7 +102,11 @@ def main(argv: list[str] | None = None) -> None:
     cfg = load_config(args.config)
     align = alignment_path(cfg, args.alignment)
     if not align.exists():
-        raise SystemExit(f"alignment not found: {align} (run `python -m cutmaster align` first)")
+        raise SystemExit(
+            f"alignment not found: {align}\n"
+            "Run `python -m cutmaster align` first (needs Whisper: pip install -e \".[align]\"), "
+            "or put an alignment.json there. `all --skip-align` skips captions when it is missing."
+        )
     rows = load_lines(align)
     if not rows:
         raise SystemExit(f"no lines in {align}")

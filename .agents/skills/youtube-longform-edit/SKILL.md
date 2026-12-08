@@ -9,7 +9,7 @@ description: >-
 ---
 # Long-form YouTube edit (FFmpeg pipeline)
 
-The editing commands come from the `cutmaster` package. If `python -m cutmaster --help` fails, install it: `git clone https://github.com/shiva-prakash-vm/cutmaster.git && pip install -e "./cutmaster[align]"`, and make sure FFmpeg is on the `PATH`. Run the commands from the episode work folder; paths in the config resolve from the config file's folder.
+The editing commands come from the `cutmaster` package. If `python -m cutmaster --help` fails, install it in a virtual environment and keep it active: `git clone https://github.com/shiva-prakash-vm/cutmaster.git && cd cutmaster && python3 -m venv .venv && source .venv/bin/activate && pip install -e ".[align]"`. FFmpeg must be on the `PATH`. Run the commands from the episode work folder; paths in the config resolve from the config file's folder. If Whisper is not installed, run `all` with `--skip-align`: everything runs except the SRT captions, and you should tell the user.
 
 Laws: story is king, audio leads and visuals follow, cuts stay invisible, and nothing is presented before it's verified.
 
@@ -24,7 +24,7 @@ Before anything else, read the episode notes: `python -m cutmaster notes list --
 ## 2. Master timeline
 1. The narration is the master track. Never cut, retime, rewrite or regenerate it unless the brief says to.
 2. Align the VO to the script with Whisper (`python -m cutmaster align --config <config>`) to get word timestamps, then map each script beat to a time range.
-3. Write the edit list as a cutmaster config (see `examples/config.example.json` in the cutmaster repository) and check it with `python -m cutmaster edl --config <config>`: place each animation clip on its matching beat, in the brief's order, and fill the remaining time with presenter footage.
+3. Write the edit list as a cutmaster config (start from `examples/config.example.json` in the cutmaster repository; its clips and cut times are placeholders) and check it with `python -m cutmaster edl --config <config>`: place each animation clip on its matching beat, in the brief's order, and fill the remaining time with presenter footage.
 
 ## 3. Presenter coverage
 1. Tag each presenter take by camera family (front/side) and framing (wide/tight).

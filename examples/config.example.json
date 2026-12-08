@@ -1,35 +1,26 @@
 {
+  "_readme": "Starter config. Every clip name, path and cut time below is a placeholder: replace them with your own footage, and set end to the narration length in seconds. See docs/configuration.md.",
   "fps": 24,
   "width": 1920,
   "height": 1080,
-  "loudness_i": -14,
-  "loudness_tp": -1.0,
-  "loudness_lra": 11,
-  "fade_out": 1.0,
-  "hold_max": 1.6,
-  "crf": 18,
-  "whisper_model": "medium",
-  "language": "en",
+  "output_name": "episode",
   "narration": "src/narration.wav",
   "script": "src/script.txt",
   "work_dir": "build",
   "out_dir": "out",
-  "output_name": "episode",
   "notes": "episode_notes.md",
   "clips": {
     "host_front_wide": {
       "path": "src/host_front_wide.mp4",
       "kind": "presenter",
       "family": "front",
-      "framing": "wide",
-      "joins": [15.04, 30.08]
+      "framing": "wide"
     },
     "host_side_wide": {
       "path": "src/host_side_wide.mp4",
       "kind": "presenter",
       "family": "side",
-      "framing": "wide",
-      "joins": [15.04]
+      "framing": "wide"
     },
     "host_front_tight": {
       "path": "src/host_front_tight.mp4",
@@ -39,22 +30,15 @@
     },
     "graphic_01": {
       "path": "src/graphic_01.mp4",
-      "kind": "animation",
-      "last_good": 9.75
-    },
-    "graphic_02": {
-      "path": "src/graphic_02.mp4",
-      "kind": "animation",
-      "last_good": 9.5
+      "kind": "animation"
     }
   },
   "cuts": [
     {"t": 0.0,  "clip": "host_front_wide",  "src_in": 0.0, "note": "opening"},
-    {"t": 8.0,  "clip": "host_side_wide",   "src_in": 1.2, "note": "setup"},
-    {"t": 16.0, "clip": "graphic_01",       "src_in": 0.0, "note": "first illustration"},
-    {"t": 26.0, "clip": "host_front_tight", "src_in": 0.5, "note": "reaction"},
-    {"t": 30.0, "clip": "graphic_02",       "src_in": 0.2, "note": "second illustration"},
-    {"t": 40.0, "clip": "host_front_wide",  "src_in": 18.0, "note": "sign-off"}
+    {"t": 10.0, "clip": "host_side_wide",   "src_in": 1.0, "note": "angle change"},
+    {"t": 20.0, "clip": "graphic_01",       "src_in": 0.0, "note": "graphic on its beat"},
+    {"t": 28.0, "clip": "host_front_tight", "src_in": 0.5, "note": "closer"},
+    {"t": 36.0, "clip": "host_front_wide",  "src_in": 12.0, "note": "sign-off"}
   ],
-  "end": 48.0
+  "end": 45.0
 }

@@ -61,7 +61,11 @@ def run_all(argv: list[str]) -> None:
         action="store_true",
         help="Run Whisper even if alignment.json already exists (it is reused by default)",
     )
-    parser.add_argument("--skip-align", action="store_true", help="Never run alignment; alignment.json must exist")
+    parser.add_argument(
+        "--skip-align",
+        action="store_true",
+        help="Never run Whisper. If alignment.json is missing, the captions step is skipped with a warning",
+    )
     parser.add_argument("--jobs", type=int, default=4, help="Parallel segment encodes (default: 4)")
     parser.add_argument("--skip-proxy", action="store_true", help="Do not write the 720p review proxy")
     parser.add_argument("--skip-upload", action="store_true", help="Do not write the upload encode")
@@ -85,10 +89,10 @@ def run_all(argv: list[str]) -> None:
     have_alignment = alignment_path(cfg).exists()
     steps: list[tuple[str, list[str]]] = []
     base = ["--config", args.config]
+    skipped: list[dict[str, Any]] = []
     if args.realign or (not args.skip_align and not have_alignment):
         steps.append(("align", base))
-    elif not have_alignment:
-        raise SystemExit(f"--skip-align was given but {alignment_path(cfg)} does not exist")
+    write_captions = have_alignment or "align" in [name for name, _ in steps]
     steps.append(("edl", base))
     render_args = base + ["--jobs", str(args.jobs)]
     if args.skip_proxy:
@@ -96,7 +100,16 @@ def run_all(argv: list[str]) -> None:
     if args.skip_upload:
         render_args.append("--skip-upload")
     steps.append(("render", render_args))
-    steps.append(("captions", base))
+    if write_captions:
+        steps.append(("captions", base))
+    else:
+        reason = f"no alignment.json at {alignment_path(cfg)}"
+        print(
+            f"warning: captions skipped ({reason}). Run `python -m cutmaster align` "
+            "(pip install -e \".[align]\") to get an SRT.\n",
+            file=sys.stderr,
+        )
+        skipped.append({"step": "captions", "ok": True, "skipped": reason})
     if not args.skip_export:
         steps.append(("export", base))
     steps.append(("qc", base))
@@ -105,7 +118,7 @@ def run_all(argv: list[str]) -> None:
         "config": str(cfg["_config_path"]),
         "notes_file": str(notes_file) if notes_file else None,
         "notes": notes,
-        "steps": [],
+        "steps": list(skipped),
     }
 
     def finish(status: str) -> None:
@@ -134,6 +147,8 @@ def run_all(argv: list[str]) -> None:
             raise exc
         report["steps"].append({"step": command, "ok": True})
     print("\nDone.")
+    if skipped:
+        print("Note: no SRT was written (captions skipped; no alignment.json).", file=sys.stderr)
     finish("ok")
 
 

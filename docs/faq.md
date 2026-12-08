@@ -1,7 +1,7 @@
 # FAQ
 
 **Do I need Whisper?**
-Only for `align`. If you already have an `alignment.json`, or you do not need captions, skip it. `python -m cutmaster all` reuses an existing `build/alignment.json` and only runs Whisper when it is missing.
+Only for `align`, which the SRT captions depend on. Install it with `pip install -e ".[align]"`. To run without it, use `python -m cutmaster all --config <config> --skip-align`: every step runs except `captions`, and a warning says so. If you already have an `alignment.json` in the work folder, `all` uses it and writes the captions too. `all` runs Whisper only when `alignment.json` is missing and you did not pass `--skip-align`.
 
 **Why does the demo not run Whisper?**
 The demo narration is made of synthetic tones, which Whisper cannot transcribe. `examples/make_demo.py` writes the word timings by hand instead.

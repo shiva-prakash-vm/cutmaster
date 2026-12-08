@@ -47,11 +47,11 @@ python -m cutmaster qc       --config episode/config.json   # checks on the mast
 python -m cutmaster all      --config episode/config.json   # everything, notes first
 ```
 
-`align` (Whisper) maps the script to the narration and needs `pip install -e ".[align]"`. Each command has `--help`. Details: [docs/how-it-works.md](docs/how-it-works.md) and [docs/configuration.md](docs/configuration.md).
+`align` (Whisper) maps the script to the narration and needs `pip install -e ".[align]"`. Without Whisper, run `all --skip-align`: every step runs except `captions`, and you tell the user the SRT is missing. Each command has `--help`. Details: [docs/how-it-works.md](docs/how-it-works.md) and [docs/configuration.md](docs/configuration.md).
 
 ## Working on this repository
 
-- Python 3.10+, standard library only, type hints, short functions. FFmpeg must be on the `PATH`.
+- Python 3.10+, standard library only, type hints, short functions. Work inside a virtual environment (`python3 -m venv .venv`, then `pip install -e .`). FFmpeg must be on the `PATH`.
 - Check a change: `python examples/make_demo.py`, then `python -m cutmaster all --config examples/demo/config.json` (must end in `QC passed`), then `python -m unittest discover -s tests`.
 - Never commit real footage, audio or personal content. Test media is generated with FFmpeg. Keep channel-specific details out of the repository.
 - If you change a skill, keep it valid for every tool: `name` equals the folder name, `description` is at most 1,024 characters, and the body stays under 500 lines. `tests/test_agent_skills.py` checks this.

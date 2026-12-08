@@ -7,6 +7,8 @@ Thanks for helping. The project is small on purpose, so the process is too.
 ```
 git clone https://github.com/shiva-prakash-vm/cutmaster.git
 cd cutmaster
+python3 -m venv .venv            # Windows: py -m venv .venv
+source .venv/bin/activate        # Windows: .\.venv\Scripts\activate
 pip install -e .
 ```
 

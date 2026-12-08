@@ -35,8 +35,12 @@ Install cutmaster first, on the machine where the agent works:
 ```
 git clone https://github.com/shiva-prakash-vm/cutmaster.git
 cd cutmaster
+python3 -m venv .venv            # Windows: py -m venv .venv
+source .venv/bin/activate        # Windows: .\.venv\Scripts\activate
 pip install -e ".[align]"
 ```
+
+Keep the environment active when you start the agent from that terminal, so the agent's `python -m cutmaster` finds the package. `[align]` adds Whisper for captions and can be left out; without it the agent runs `all --skip-align`.
 
 You also need FFmpeg on the `PATH`.
 
