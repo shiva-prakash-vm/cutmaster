@@ -1,9 +1,9 @@
 # How it works
 
-cutmaster is five steps that share one JSON config, plus two helpers (`export` and `notes`). Each reads the files the one before it wrote, so you can run them one at a time or all at once with `python -m cutmaster all`.
+cutmaster is four steps that share one JSON config, plus two helpers (`export` and `notes`). Each reads the files the one before it wrote, so you can run them one at a time or all at once with `python -m cutmaster all`.
 
 ```
-narration + script ──► align ──► alignment.json ──► captions ──► episode.srt
+narration + alignment.json (timed script) ─► captions ──► episode.srt
 presenter + graphics ─► edl ───► render ──► master / proxy / upload ──► qc
 ```
 
@@ -11,15 +11,7 @@ presenter + graphics ─► edl ───► render ──► master / proxy / u
 
 A YouTube episode is usually a spoken track with pictures laid over it. cutmaster treats that track as the fixed clock: it is measured, never edited. Everything visual is placed against it.
 
-## 1. `align`
-
-Runs Whisper over the narration to get word timestamps, then maps each line of your script onto those words. Each line's start and end are snapped to the nearest speech onset and offset, so a cut lands on the breath rather than mid-word.
-
-- Needs the optional `openai-whisper` package: `pip install -e ".[align]"`. The first run downloads a Whisper model. Without it, run `all --skip-align` to leave out the captions.
-- Writes `build/alignment.json`.
-- If you have no script, it falls back to Whisper's own segments.
-
-## 2. `edl`
+## 1. `edl`
 
 Turns your `cuts` into a checked edit list and prints it. It fails before any rendering if a rule is broken:
 
@@ -31,7 +23,7 @@ Turns your `cuts` into a checked edit list and prints it. It fails before any re
 - **Animation hold.** If a graphic is shorter than its slot, its last good frame is held, but only up to `hold_max` seconds (default 1.6).
 - **Unique animations.** Each graphic is used once unless `unique_animations` is `false`.
 
-## 3. `render`
+## 2. `render`
 
 - Encodes each segment at the configured size (default 1920×1080, 24 fps). Presenter "tight" shots are a centre crop of 1.3×.
 - Concatenates the segments, fades out the last one, and muxes in the untouched narration.
@@ -44,11 +36,11 @@ Turns your `cuts` into a checked edit list and prints it. It fails before any re
 | `<name>_proxy.mp4` | 1280×720, crf 26, AAC 128k, for quick review |
 | `<name>_upload.mp4` | crf 19, max 8 Mbit/s, audio copied |
 
-## 4. `captions`
+## 3. `captions`
 
-Writes `out/<name>.srt` from the alignment. Long lines are split at sentence breaks, preferably on a pause in the narration, and wrapped to two lines of about 42 characters. It needs `alignment.json`; `all --skip-align` skips this step, with a warning, when the file is missing.
+Writes `out/<name>.srt` from the timed script, `alignment.json` ([format](alignment.md)). Long lines are split at sentence breaks, preferably on a pause in the narration, and wrapped to two lines of about 42 characters. `all` stops with a clear message if the file is missing; `all --no-captions` skips this step.
 
-## 5. `qc`
+## 4. `qc`
 
 Checks the finished master and exits non-zero if anything fails:
 
@@ -81,7 +73,7 @@ Graphics between presenter shots reset the rule, since the picture changes compl
 
 | Path | Purpose |
 | --- | --- |
-| `build/` | Intermediate files: rendered segments, `alignment.json`, loudness, QC and run reports. Safe to delete. |
+| `build/` | Intermediate files: rendered segments, loudness, QC and run reports. Safe to delete. |
 | `out/` | Final deliverables. |
 
 Both folders are relative to the config file, and both are ignored by git.

@@ -6,7 +6,7 @@ audio is involved:
   - narration.wav        four tone bursts that stand in for spoken lines
   - host_*.mp4           three animated gradients standing in for presenter takes
   - graphic_*.mp4        two animated test patterns standing in for graphics
-  - alignment.json       hand-written word timings (Whisper cannot transcribe tones)
+  - alignment.json       hand-written timed script (the narration is tones, not speech)
 
 Run from anywhere:
 
@@ -72,8 +72,6 @@ def main() -> None:
     video("graphic_01", "testsrc2")
     video("graphic_02", "testsrc")
 
-    (DEMO / "script.txt").write_text("\n".join(SCRIPT) + "\n", encoding="utf-8")
-
     words = []
     lines = []
     for text, (start, end) in zip(SCRIPT, WINDOWS):
@@ -82,15 +80,8 @@ def main() -> None:
         for i, word in enumerate(parts):
             words.append({"w": word, "s": round(start + i * step, 3), "e": round(start + (i + 1) * step, 3)})
         lines.append({"start": start, "end": end, "text": text})
-    alignment = {
-        "duration": float(DURATION),
-        "model": "synthetic",
-        "language": "en",
-        "words": words,
-        "lines": lines,
-        "text": " ".join(SCRIPT),
-    }
-    (DEMO / "build" / "alignment.json").write_text(json.dumps(alignment, indent=2), encoding="utf-8")
+    alignment = {"lines": lines, "words": words}
+    (DEMO / "alignment.json").write_text(json.dumps(alignment, indent=2) + "\n", encoding="utf-8")
 
     config = {
         "fps": FPS,
@@ -98,7 +89,7 @@ def main() -> None:
         "height": 720,
         "output_name": "demo",
         "narration": "src/narration.wav",
-        "script": "script.txt",
+        "alignment": "alignment.json",
         "work_dir": "build",
         "out_dir": "out",
         "notes": "episode_notes.md",

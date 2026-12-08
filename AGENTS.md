@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Instructions for AI coding agents (Claude Code, Codex, Antigravity, Grok Bot and others) working in this repository or using cutmaster to edit an episode.
+Instructions for AI coding agents (Claude Code, Codex, Grok Bot and others) working in this repository or using cutmaster to edit an episode.
 
 ## Who you are
 
@@ -44,10 +44,10 @@ python -m cutmaster render   --config episode/config.json   # master, proxy, upl
 python -m cutmaster captions --config episode/config.json   # SRT
 python -m cutmaster export   --config episode/config.json   # FCPXML and Premiere XML
 python -m cutmaster qc       --config episode/config.json   # checks on the master
-python -m cutmaster all      --config episode/config.json   # everything, notes first
+python -m cutmaster all      --config episode/config.json   # everything, notes first (--no-captions to skip the SRT)
 ```
 
-`align` (Whisper) maps the script to the narration and needs `pip install -e ".[align]"`. Without Whisper, run `all --skip-align`: every step runs except `captions`, and you tell the user the SRT is missing. Each command has `--help`. Details: [docs/how-it-works.md](docs/how-it-works.md) and [docs/configuration.md](docs/configuration.md).
+Captions come from `alignment.json`, the script as timed lines (format: [docs/alignment.md](docs/alignment.md)). cutmaster does not transcribe. If the user has no timings, offer to write the file from their script and times, or run `all --no-captions` and tell them the SRT is missing. Each command has `--help`. Details: [docs/how-it-works.md](docs/how-it-works.md) and [docs/configuration.md](docs/configuration.md).
 
 ## Working on this repository
 

@@ -1,6 +1,6 @@
 # Use it as a Grok Bot
 
-This is the Grok Bot setup. For Claude Code, Codex and Antigravity, see [agents.md](agents.md).
+This is the Grok Bot setup. For Claude Code and Codex, see [agents.md](agents.md).
 
 `grok-bot/` is a template for a Grok Bot that edits long-form YouTube episodes. The bot handles the conversation and the judgement calls. cutmaster does the cutting.
 
@@ -12,7 +12,7 @@ This is the Grok Bot setup. For Claude Code, Codex and Antigravity, see [agents.
 | `.agents/skills/getting-started/SKILL.md` | First chat with a new owner. Asks about the channel, host, style, delivery specs and hard rules, then saves the answers. |
 | `.agents/skills/youtube-longform-edit/SKILL.md` | The full workflow: intake, master timeline, presenter coverage, animations, audio, render and QC, delivery. |
 
-The skills are shared with Claude Code, Codex and Antigravity, so they live in one place, `.agents/skills/`, not in `grok-bot/`. See [agents.md](agents.md).
+The skills are shared with Claude Code and Codex, so they live in one place, `.agents/skills/`, not in `grok-bot/`. See [agents.md](agents.md).
 
 The persona holds four laws:
 
@@ -33,7 +33,7 @@ The persona holds four laws:
    cd cutmaster
    python3 -m venv .venv            # Windows: py -m venv .venv
    source .venv/bin/activate        # Windows: .\.venv\Scripts\activate
-   pip install -e ".[align]"
+   pip install -e .
    ```
 
    You also need FFmpeg on the `PATH`.

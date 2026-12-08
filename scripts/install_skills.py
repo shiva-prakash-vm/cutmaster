@@ -3,11 +3,10 @@
 
     python scripts/install_skills.py --tool claude              # ~/.claude/skills
     python scripts/install_skills.py --tool codex               # ~/.agents/skills
-    python scripts/install_skills.py --tool antigravity         # ~/.gemini/config/skills
     python scripts/install_skills.py --tool all --project DIR   # DIR/.claude/skills and DIR/.agents/skills
 
 Skills are copied by default; --link makes symlinks to this checkout instead.
-Codex and Antigravity both read .agents/skills in a project, so they share one copy.
+Codex reads .agents/skills in a project.
 """
 import argparse
 import shutil
@@ -20,7 +19,6 @@ SOURCE = Path(__file__).resolve().parent.parent / ".agents" / "skills"
 LOCATIONS = {
     "claude": (".claude/skills", ".claude/skills"),
     "codex": (".agents/skills", ".agents/skills"),
-    "antigravity": (".gemini/config/skills", ".agents/skills"),
 }
 
 

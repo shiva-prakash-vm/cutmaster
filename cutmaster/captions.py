@@ -1,4 +1,4 @@
-"""Build an SRT file from a Whisper alignment (or from the script timings in it).
+"""Build an SRT file from the timed script in alignment.json.
 
 Long lines are split at sentence boundaries, preferably on a pause in the
 narration. Cues wrap to at most two lines of about 42 characters.
@@ -7,20 +7,19 @@ narration. Cues wrap to at most two lines of about 42 characters.
 from __future__ import annotations
 
 import argparse
-import json
 import re
-import sys
 import textwrap
 from pathlib import Path
-from typing import Any
 
 from .common import (
     add_config_argument,
     alignment_path,
     load_config,
+    missing_alignment_message,
     narration_path,
     out_dir,
     output_name,
+    read_alignment_lines,
     rms_envelope,
     silence_runs,
 )
@@ -80,20 +79,13 @@ def split_on_pauses(
     return cues
 
 
-def load_lines(path: Path) -> list[dict[str, Any]]:
-    data = json.loads(path.read_text(encoding="utf-8"))
-    if isinstance(data, list):
-        return data
-    return data.get("lines") or []
-
-
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(
         prog="python -m cutmaster captions",
-        description="Generate an SRT from alignment.json, splitting long lines on pauses."
+        description="Generate an SRT from the timed script (alignment.json), splitting long lines on pauses."
     )
     add_config_argument(parser)
-    parser.add_argument("--alignment", help="Alignment JSON (default: build/alignment.json)")
+    parser.add_argument("--alignment", help="Timed script JSON (default: the config's `alignment` key, else alignment.json beside the config)")
     parser.add_argument("--output", help="Destination .srt path (default: out/<name>.srt)")
     parser.add_argument("--width", type=int, default=42, help="Preferred caption line width (default: 42)")
     parser.add_argument("--threshold", type=float, default=-38.0, help="Silence threshold in dBFS (default: -38)")
@@ -102,14 +94,8 @@ def main(argv: list[str] | None = None) -> None:
     cfg = load_config(args.config)
     align = alignment_path(cfg, args.alignment)
     if not align.exists():
-        raise SystemExit(
-            f"alignment not found: {align}\n"
-            "Run `python -m cutmaster align` first (needs Whisper: pip install -e \".[align]\"), "
-            "or put an alignment.json there. `all --skip-align` skips captions when it is missing."
-        )
-    rows = load_lines(align)
-    if not rows:
-        raise SystemExit(f"no lines in {align}")
+        raise SystemExit(missing_alignment_message(align))
+    rows = read_alignment_lines(align)
 
     pauses: list[tuple[float, float, float]] = []
     narration = narration_path(cfg)

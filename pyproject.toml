@@ -11,10 +11,6 @@ requires-python = ">=3.10"
 license = { file = "LICENSE" }
 dependencies = []
 
-[project.optional-dependencies]
-# Only the `align` command needs Whisper.
-align = ["openai-whisper", "numpy"]
-
 [project.scripts]
 cutmaster = "cutmaster.cli:main"
 

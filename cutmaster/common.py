@@ -136,16 +136,45 @@ def narration_path(cfg: dict[str, Any]) -> Path:
     return resolve_path(cfg["narration"])
 
 
-def script_path(cfg: dict[str, Any]) -> Path | None:
-    if not cfg.get("script"):
-        return None
-    return resolve_path(cfg["script"])
+ALIGNMENT_FORMAT = """\
+alignment.json is the narration's script as timed lines, in seconds from the start of the narration:
+  {"lines": [{"start": 0.3, "end": 2.7, "text": "Story comes first."},
+             {"start": 3.3, "end": 5.7, "text": "Cut on the breath."}]}
+Any transcription tool can produce it, or you can write it by hand. Word timings may be added under
+"words" and are kept but not used yet. Details: docs/alignment.md"""
 
 
 def alignment_path(cfg: dict[str, Any], override: str | None = None) -> Path:
-    if override:
-        return resolve_path(override)
-    return work_dir(cfg) / "alignment.json"
+    """The timed script: the `alignment` config key, else alignment.json beside the config."""
+    return resolve_path(override or cfg.get("alignment") or "alignment.json")
+
+
+def missing_alignment_message(path: Path) -> str:
+    return (
+        f"alignment.json not found: {path}\n"
+        "The captions step needs the narration's script as timed lines. Put the file there "
+        "(or set the config's \"alignment\" key), or run `all` with --no-captions to skip captions.\n"
+        + ALIGNMENT_FORMAT
+    )
+
+
+def read_alignment_lines(path: Path) -> list[dict[str, Any]]:
+    """Load and check the timed lines, with an error that says what is wrong and what the format is."""
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        raise SystemExit(f"{path} is not valid JSON ({exc}).\n{ALIGNMENT_FORMAT}") from exc
+    rows = data if isinstance(data, list) else data.get("lines") if isinstance(data, dict) else None
+    if not rows:
+        raise SystemExit(f"{path} has no \"lines\".\n{ALIGNMENT_FORMAT}")
+    for number, row in enumerate(rows, 1):
+        try:
+            start, end, text = float(row["start"]), float(row["end"]), str(row["text"]).strip()
+        except (KeyError, TypeError, ValueError):
+            raise SystemExit(f"{path}: line {number} needs numeric \"start\" and \"end\" and a \"text\".\n{ALIGNMENT_FORMAT}")
+        if not text or end <= start or start < 0:
+            raise SystemExit(f"{path}: line {number} needs text and 0 <= start < end.\n{ALIGNMENT_FORMAT}")
+    return rows
 
 
 def rms_envelope(audio: Path, hop: float = 0.01) -> list[float]:
@@ -213,31 +242,3 @@ def silence_runs(
         else:
             i += 1
     return out
-
-
-def snap_onset(db: list[float], t: float, threshold: float = -38.0, hop: float = 0.01, window: float = 0.6) -> float:
-    i = int(round(t / hop))
-    i = max(0, min(i, len(db) - 1))
-    limit = int(window / hop)
-    j = i
-    while j > 0 and db[j - 1] > threshold and i - j < limit:
-        j -= 1
-    if db[j] <= threshold:
-        k = j
-        while k < len(db) - 1 and db[k] <= threshold and k - j < limit:
-            k += 1
-        j = k
-    return j * hop
-
-
-def snap_offset_before(db: list[float], t: float, threshold: float = -38.0, hop: float = 0.01) -> float:
-    j = int(round(t / hop)) - 1
-    j = min(j, len(db) - 1)
-    while j > 0 and db[j] <= threshold:
-        j -= 1
-    return (j + 1) * hop
-
-
-def read_script_lines(path: Path) -> list[str]:
-    lines = [line.rstrip("\n") for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
-    return lines

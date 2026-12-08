@@ -1,6 +1,6 @@
 # Use cutmaster with an AI agent
 
-cutmaster is a normal command-line tool, so any agent that can run shell commands can drive it. This repository also ships the instructions that turn an agent into an editor: an `AGENTS.md` and two skills. They work in Claude Code, Codex, Antigravity and Grok Bot.
+cutmaster is a normal command-line tool, so any agent that can run shell commands can drive it. This repository also ships the instructions that turn an agent into an editor: an `AGENTS.md` and two skills. They work in Claude Code, Codex and Grok Bot.
 
 ## What is in the repository
 
@@ -15,18 +15,17 @@ grok-bot/profile.json             Persona text for a Grok Bot
 scripts/install_skills.py         Copies the skills into your home folder or another project
 ```
 
-The skills use the open [Agent Skills](https://agentskills.io) format: a folder with a `SKILL.md` that starts with YAML `name` and `description`. The three coding agents read that format, so the content is written once. They differ in where they look for it:
+The skills use the open [Agent Skills](https://agentskills.io) format: a folder with a `SKILL.md` that starts with YAML `name` and `description`. Claude Code and Codex read that format, so the content is written once. They differ in where they look for it:
 
 | Tool | Project instructions | Project skills | Personal skills |
 | --- | --- | --- | --- |
 | Claude Code | `CLAUDE.md` (imports `AGENTS.md`) | `.claude/skills/<name>/` | `~/.claude/skills/` |
 | Codex | `AGENTS.md` | `.agents/skills/<name>/` | `~/.agents/skills/` |
-| Antigravity | `AGENTS.md` or `GEMINI.md` | `.agents/skills/<name>/` | `~/.gemini/config/skills/` |
 | Grok Bot | the persona in `grok-bot/profile.json` | add each `SKILL.md` to the bot | n/a |
 
-Codex and Antigravity share `.agents/skills/`, so that folder is the single source. Claude Code reads only `.claude/skills/`, so that folder holds symlinks to the shared one. Claude Code and Codex both follow symlinked skill folders.
+Codex reads `.agents/skills/`, so that folder is the single source. Claude Code reads only `.claude/skills/`, so that folder holds symlinks to the shared one. Claude Code and Codex both follow symlinked skill folders.
 
-Sources: [Claude Code skills](https://code.claude.com/docs/en/skills), [Claude Code memory and AGENTS.md](https://code.claude.com/docs/en/memory), [Codex skills](https://developers.openai.com/codex/skills), [Antigravity skills](https://antigravity.google/docs/skills), [Antigravity rules](https://antigravity.google/docs/rules). Checked on 8 December 2026. Tool locations change, so check the tool's own docs if a skill does not appear.
+Sources: [Claude Code skills](https://code.claude.com/docs/en/skills), [Claude Code memory and AGENTS.md](https://code.claude.com/docs/en/memory), [Codex skills](https://developers.openai.com/codex/skills). Checked on 8 December 2026. Tool locations change, so check the tool's own docs if a skill does not appear.
 
 ## Set up
 
@@ -37,10 +36,10 @@ git clone https://github.com/shiva-prakash-vm/cutmaster.git
 cd cutmaster
 python3 -m venv .venv            # Windows: py -m venv .venv
 source .venv/bin/activate        # Windows: .\.venv\Scripts\activate
-pip install -e ".[align]"
+pip install -e .
 ```
 
-Keep the environment active when you start the agent from that terminal, so the agent's `python -m cutmaster` finds the package. `[align]` adds Whisper for captions and can be left out; without it the agent runs `all --skip-align`.
+Keep the environment active when you start the agent from that terminal, so the agent's `python -m cutmaster` finds the package. Captions need an `alignment.json` ([format](alignment.md)); if there is none, the agent runs `all --no-captions` and tells you the SRT is missing.
 
 You also need FFmpeg on the `PATH`.
 
@@ -55,12 +54,6 @@ To use the skills from an episode folder elsewhere: `python scripts/install_skil
 Start `codex` in the cloned repository. It reads `AGENTS.md` and finds the skills in `.agents/skills/`. Type `$youtube-longform-edit`, or run `/skills` to see them.
 
 For an episode folder elsewhere: `python scripts/install_skills.py --tool codex` (copies into `~/.agents/skills`).
-
-### Antigravity
-
-Open the cloned repository in Antigravity (App, IDE or `agy`). It reads `AGENTS.md` and finds the skills in `.agents/skills/`. Type `/youtube-longform-edit`, or just describe the task.
-
-For an episode folder elsewhere: `python scripts/install_skills.py --tool antigravity` (copies into `~/.gemini/config/skills`).
 
 ### Grok Bot
 
@@ -82,4 +75,4 @@ On Windows, Git only creates the symlinks in `.claude/skills/` when symlinks are
 
 ## Not covered
 
-The skills are Markdown, not plugins. Claude Code, Codex and Antigravity can each package skills as a plugin for a marketplace, but this repository does not ship one.
+The skills are Markdown, not plugins. Claude Code and Codex can each package skills as a plugin for a marketplace, but this repository does not ship one.

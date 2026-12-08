@@ -27,7 +27,7 @@
 
 Some tools, such as silence cutters, remove silent parts from a recording. cutmaster works on a different job: a **finished voiceover**, presenter takes and graphics, assembled into one long-form episode. Two things set it apart.
 
-1. **The narration is never touched.** The voiceover is the fixed timeline. cutmaster measures it with Whisper to get word times, then places presenter shots and graphics around it. In the rendered master, the narration is the only audio.
+1. **The narration is never touched.** The voiceover is the fixed timeline. cutmaster places presenter shots and graphics around it. In the rendered master, the narration is the only audio.
 2. **Jump cuts are rejected before anything renders.** Each presenter clip is tagged with a camera family (front or side) and a framing (wide or tight). If two presenter shots in a row share both, the edit list fails and names the cut. [See the rule](#invisible-cuts).
 
 Two other add-on features:
@@ -39,9 +39,9 @@ Two other add-on features:
 
 Checked on 8 December 2026 against each project's README.
 
-| | Fixed narration kept intact | Script / word alignment | Hard jump-cut adjacency rule | Loudness −14 LUFS | Freeze / black QC | SRT captions | Pro-editor export | Episode notes | Skills for 4 agents | Demo without media |
+| | Fixed narration kept intact | Script / word alignment | Hard jump-cut adjacency rule | Loudness −14 LUFS | Freeze / black QC | SRT captions | Pro-editor export | Episode notes | Skills for 3 agents | Demo without media |
 |---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| **cutmaster** | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| **cutmaster** | ✅ | ➖ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Silence cutter | ❌ | ○ | ○ | ○ | ○ | ○ | ✅ | ○ | ○ | ○ |
 | Transcript editor | ○ | ➖ | ○ | ✅ | ○ | ✅ | ✅ | ○ | ➖ | ○ |
 | Agent toolkit | ○ | ○ | ○ | ✅ | ➖ | ➖ | ○ | ○ | ➖ | ○ |
@@ -51,7 +51,7 @@ Checked on 8 December 2026 against each project's README.
 
 ✅ stated &nbsp;&nbsp; ➖ partly, or in a different form &nbsp;&nbsp; ❌ its stated purpose is the opposite &nbsp;&nbsp; ○ not stated in the README
 
-"Not stated" does not mean a feature is missing. It means that README does not mention it. Sources for every cell, and what "partly" means, are in [docs/comparison.md](docs/comparison.md).
+cutmaster's ➖ for alignment is because it uses word or line times that you supply in `alignment.json`; it does not transcribe. "Not stated" does not mean a feature is missing. It means that README does not mention it. Sources for every cell, and what "partly" means, are in [docs/comparison.md](docs/comparison.md).
 
 ## Quick start
 
@@ -90,7 +90,7 @@ Run these from the `cutmaster` folder, with the virtual environment active.
    cp examples/config.example.json my-episode/config.json
    ```
 
-2. **Put your media in `my-episode/src/`**: the finished voiceover as `narration.wav` (any format FFmpeg reads works, if you change the path), a `script.txt` with one beat per line, your presenter takes and your graphics.
+2. **Put your media in `my-episode/src/`**: the finished voiceover as `narration.wav` (any format FFmpeg reads works, if you change the path), your presenter takes and your graphics. For captions, also write `my-episode/alignment.json`: your script as timed lines, `{"lines": [{"start": 0.3, "end": 2.7, "text": "Story comes first."}]}`, with times in seconds. Any transcription tool can produce it, or you can write it by hand. The format is in [docs/alignment.md](docs/alignment.md).
 
 3. **Edit `my-episode/config.json`.** You must rewrite two parts for your footage:
    - `clips`: one entry per file, with its `path` and `kind` (`presenter` or `animation`). Presenter clips also need a `family` (`front` or `side`) and `framing` (`wide` or `tight`).
@@ -104,30 +104,28 @@ Run these from the `cutmaster` folder, with the virtual environment active.
    python -m cutmaster edl --config my-episode/config.json
    ```
 
-5. **Run the pipeline.** Captions need Whisper, which is optional:
+5. **Run the pipeline.**
 
    ```bash
-   pip install -e ".[align]"                                # once; adds Whisper (a large download)
    python -m cutmaster all --config my-episode/config.json
    ```
 
-   The first run downloads a Whisper model. To skip Whisper, add `--skip-align`: everything runs except the SRT captions, and a warning says so. If you already have an `alignment.json` in `my-episode/build/`, `all` uses it.
+   Captions need `alignment.json`. If it is missing, `all` stops before doing any work and shows the format. Add the file, or add `--no-captions` to run every other step without the SRT.
 
    Results land in `my-episode/out/`. Your episode's notes go in `my-episode/episode_notes.md` (see [Episode notes](#episode-notes)).
 
 ## How it works
 
 <p align="center">
-  <img src=".github/assets/pipeline.png" width="640" alt="Inputs (script, narration, presenter, graphics) flow through Align, Edit list, Render, Loudness and QC to the deliverables.">
+  <img src=".github/assets/pipeline.png" width="640" alt="Inputs (timed script, narration, presenter, graphics) flow through Timings, Edit list, Render, Loudness and QC to the deliverables.">
 </p>
 
 Each step is one command, and `all` runs them in order.
 
-1. **`align`** measures the narration with Whisper and maps each script line to word times.
-2. **`edl`** places graphics on their beats, fills the rest with presenter shots, and checks the cut rules.
-3. **`render`** encodes the segments at the config's frame size (1080p by default), joins them, mixes in the narration at −14 LUFS, and writes the master, an upload encode and a 720p review proxy.
-4. **`captions`** writes an SRT from the alignment.
-5. **`qc`** checks the finished master before you see it: duration against the narration, freezes, black frames, loudness and true peak. It exits non-zero if anything fails.
+1. **`edl`** places graphics on their beats, fills the rest with presenter shots, and checks the cut rules.
+2. **`render`** encodes the segments at the config's frame size (1080p by default), joins them, mixes in the narration at −14 LUFS, and writes the master, an upload encode and a 720p review proxy.
+3. **`captions`** writes an SRT from your timed script, `alignment.json` ([format](docs/alignment.md)).
+4. **`qc`** checks the finished master before you see it: duration against the narration, freezes, black frames, loudness and true peak. It exits non-zero if anything fails.
 
 Two more commands sit alongside. **`export`** writes the edit list as FCPXML and Premiere XML (`all` runs it before `qc`). **`notes`** keeps your lessons between episodes. Both are described below, and in more detail in [docs/how-it-works.md](docs/how-it-works.md).
 
@@ -158,16 +156,15 @@ No two consecutive presenter shots may share both camera family (front or side) 
 
 ## Use it with an AI agent
 
-The CLI is a normal command-line tool, so you can use cutmaster without any agent. If you want an agent to run it, this repository carries the instructions: an [`AGENTS.md`](AGENTS.md) with the editor persona and rules, and two skills, one to onboard a channel and one to run the edit end to end. The same skills work in **Claude Code**, **Codex**, **Antigravity** and **Grok Bot**. They live once, in `.agents/skills/`, in the open Agent Skills format.
+The CLI is a normal command-line tool, so you can use cutmaster without any agent. If you want an agent to run it, this repository carries the instructions: an [`AGENTS.md`](AGENTS.md) with the editor persona and rules, and two skills, one to onboard a channel and one to run the edit end to end. The same skills work in **Claude Code**, **Codex** and **Grok Bot**. They live once, in `.agents/skills/`, in the open Agent Skills format.
 
 | Tool | Setup | Then |
 | --- | --- | --- |
 | Claude Code | Open the repository. `CLAUDE.md` imports `AGENTS.md`, and `.claude/skills/` links to the skills. | Run `/youtube-longform-edit`. |
 | Codex | Open the repository. It reads `AGENTS.md` and `.agents/skills/`. | Type `$youtube-longform-edit`. |
-| Antigravity | Open the repository. It reads `AGENTS.md` and `.agents/skills/`. | Type `/youtube-longform-edit`. |
 | Grok Bot | Paste the persona from `grok-bot/profile.json` and add the two skills. | Start a chat. |
 
-Install cutmaster where the agent works (the [Quick start](#quick-start) steps, then `pip install -e ".[align]"` if you want captions, plus FFmpeg). To use the skills from another folder, run `python scripts/install_skills.py --tool claude` (or `--tool codex`, `--tool antigravity`, `--tool all`). The agent reads the episode notes first, keeps the narration intact, applies the adjacency rule, and does not hand over a render until QC passes.
+Install cutmaster where the agent works (the [Quick start](#quick-start) steps, plus FFmpeg). To use the skills from another folder, run `python scripts/install_skills.py --tool claude` (or `--tool codex`, `--tool all`). The agent reads the episode notes first, keeps the narration intact, applies the adjacency rule, and does not hand over a render until QC passes.
 
 Details: [docs/agents.md](docs/agents.md) and [docs/grok-bot.md](docs/grok-bot.md).
 
@@ -178,7 +175,7 @@ One JSON file describes an episode. From it, cutmaster writes the master, a 720p
 | Key | Default | What it does |
 | --- | --- | --- |
 | `narration` | required | The master audio track. Never cut or retimed. |
-| `script` | none | Plain text, one beat per line. Used for alignment and captions. |
+| `alignment` | `alignment.json` | The timed script, used for captions. See [docs/alignment.md](docs/alignment.md). |
 | `clips` | required | Your source clips, each tagged `presenter` or `animation`. Presenter clips also get a `family` and `framing`. |
 | `cuts` | required | The edit list: a start time, a clip, and an in-point for each cut. |
 | `width`, `height`, `fps` | 1920, 1080, 24 | Output frame size and rate. |
@@ -189,13 +186,12 @@ Relative paths resolve from the folder that holds the config. Every key is docum
 
 ## Requirements
 
-The pipeline uses the Python standard library and FFmpeg and runs locally. It makes no network calls, except that Whisper downloads its model the first time `align` runs.
+The pipeline uses the Python standard library and FFmpeg and runs locally. It makes no network calls.
 
 - Python 3.10 or newer
 - FFmpeg with `libx264`, `loudnorm`, `freezedetect` and `blackdetect` (a standard build has them)
-- Optional, for `align` (and so the SRT captions) only: `pip install -e ".[align]"` to add [Whisper](https://github.com/openai/whisper)
 
-The synthetic demo skips Whisper, so you can try everything else without it. With your own footage, `all --skip-align` does the same and leaves out only the captions.
+Captions need a timed script, `alignment.json`, that you supply; cutmaster does not transcribe audio. The synthetic demo includes one written by hand, and `all --no-captions` runs everything else without it.
 
 ## Contributing
 

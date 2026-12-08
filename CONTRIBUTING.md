@@ -12,11 +12,11 @@ source .venv/bin/activate        # Windows: .\.venv\Scripts\activate
 pip install -e .
 ```
 
-You need Python 3.10+ and FFmpeg. Add `pip install -e ".[align]"` only if you work on the `align` command.
+You need Python 3.10+ and FFmpeg.
 
 ## Check your change
 
-Run the synthetic demo. It exercises every command except `align` and takes about ten seconds:
+Run the synthetic demo. It exercises every command and takes about ten seconds:
 
 ```
 python examples/make_demo.py

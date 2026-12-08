@@ -5,7 +5,7 @@
   "height": 1080,
   "output_name": "episode",
   "narration": "src/narration.wav",
-  "script": "src/script.txt",
+  "alignment": "alignment.json",
   "work_dir": "build",
   "out_dir": "out",
   "notes": "episode_notes.md",

@@ -4,7 +4,9 @@ This page backs up the table in the [README](../README.md#how-it-compares). It l
 
 **Symbols.** ✅ stated &nbsp;&nbsp; ➖ partly, or in a different form &nbsp;&nbsp; ❌ its stated purpose is the opposite &nbsp;&nbsp; ○ not stated in the README
 
-"Skills for 4 agents" means the same skills are documented for Claude Code, Codex, Antigravity and Grok Bot. A project with skills for one of them gets ➖.
+"Script / word alignment" means the tool itself gets word or line times for the narration. cutmaster takes them from a file you supply (`alignment.json`) and does not transcribe, so it gets ➖.
+
+"Skills for 3 agents" means the same skills are documented for Claude Code, Codex and Grok Bot. A project with skills for one of them gets ➖.
 
 "Not stated" means the README does not mention the feature. The project may still have it in its code or docs.
 
@@ -26,14 +28,14 @@ Every cutmaster cell refers to this repository:
 | Feature | Status | Where |
 | --- | --- | --- |
 | Fixed narration kept intact | ✅ | `render.py` muxes the narration as the only audio; the narration is never cut or retimed. |
-| Script / word alignment | ✅ | `align` runs Whisper and maps each script line to word times. Untested on this machine, because Whisper is not installed here. |
+| Script / word alignment | ➖ | cutmaster does not align or transcribe. `captions` reads timed script lines from an `alignment.json` that you supply (see `docs/alignment.md`); the demo's is written by hand. |
 | Hard jump-cut adjacency rule | ✅ | `edl` rejects two presenter shots in a row that share camera family and framing. |
 | Loudness −14 LUFS | ✅ | Two-pass `loudnorm` to `loudness_i` (default −14), verified afterwards. |
 | Freeze / black QC | ✅ | `qc` runs `freezedetect` and `blackdetect`. |
-| SRT captions | ✅ | `captions` writes an SRT from the alignment. |
+| SRT captions | ✅ | `captions` writes an SRT from the supplied `alignment.json`. |
 | Pro-editor export | ✅ | `export` writes FCPXML 1.9 and Premiere XML (xmeml 4). |
 | Episode notes | ✅ | `notes add` and `notes list`; `all` prints the notes first. |
-| Skills for 4 agents | ✅ | The same two skills in `.agents/skills/` serve Claude Code, Codex, Antigravity and Grok Bot. `.claude/skills/` links to them, `AGENTS.md` holds the rules, `grok-bot/profile.json` the persona. See `docs/agents.md`. Claude Code and Codex discovery was checked with their CLIs; Antigravity and Grok Bot were not run here. |
+| Skills for 3 agents | ✅ | The same two skills in `.agents/skills/` serve Claude Code, Codex and Grok Bot. `.claude/skills/` links to them, `AGENTS.md` holds the rules, `grok-bot/profile.json` the persona. See `docs/agents.md`. Claude Code and Codex discovery was checked with their CLIs; Grok Bot was not run here. |
 | Demo without media | ✅ | `examples/make_demo.py` generates its inputs with FFmpeg. |
 
 ## Silence cutter
@@ -48,7 +50,7 @@ Every cutmaster cell refers to this repository:
 | SRT captions | ○ | Not mentioned. |
 | Pro-editor export | ✅ | "Exporting to Editors": Premiere, Resolve, Final Cut Pro, ShotCut, Kdenlive, CMX 3600 EDL. |
 | Episode notes | ○ | Not mentioned. |
-| Skills for 4 agents | ○ | It lists "Skills" installed with an `npx skills add` command. The README does not say which agents they are for. |
+| Skills for 3 agents | ○ | It lists "Skills" installed with an `npx skills add` command. The README does not say which agents they are for. |
 | Demo without media | ○ | Not mentioned. |
 
 ## Transcript editor
@@ -63,7 +65,7 @@ Every cutmaster cell refers to this repository:
 | SRT captions | ✅ | "In the Premiere export, captions become `.srt` files." |
 | Pro-editor export | ✅ | "export to Final Cut Pro, DaVinci Resolve or Premiere Pro"; FCPXML 1.10 and Final Cut Pro 7 XML. |
 | Episode notes | ○ | Not mentioned. |
-| Skills for 4 agents | ➖ | It is a Claude Code skill and an MCP server. Other agents are not mentioned. |
+| Skills for 3 agents | ➖ | It is a Claude Code skill and an MCP server. Other agents are not mentioned. |
 | Demo without media | ○ | Its example scripts "run each recipe, or cut a short, on your own recording." It does not describe a demo that works without media. |
 
 ## Agent toolkit
@@ -78,7 +80,7 @@ Every cutmaster cell refers to this repository:
 | SRT captions | ➖ | Its Python example writes `captions.srt`. and "subtitle sidecars". It shows an SRT as an option, and captions are mainly burned in. |
 | Pro-editor export | ○ | Not mentioned. |
 | Episode notes | ○ | Its "Video Receipt" records what was asked and what ran. That is a record of one job, not lessons carried to the next. |
-| Skills for 4 agents | ➖ | It is an MCP server for agents such as Claude Code and Codex, not a set of skills. Antigravity and Grok Bot are not mentioned. |
+| Skills for 3 agents | ➖ | It is an MCP server for agents such as Claude Code and Codex, not a set of skills. Grok Bot is not mentioned. |
 | Demo without media | ○ | Not mentioned. |
 
 ## Editor skills
@@ -93,7 +95,7 @@ Every cutmaster cell refers to this repository:
 | SRT captions | ○ | The `captions` skill writes captions; the file format is not stated. |
 | Pro-editor export | ➖ | It builds the edit inside DaVinci Resolve through its scripting API ("build in Resolve"), rather than exporting a file. |
 | Episode notes | ✅ | "Claude adds every lesson to your `CLAUDE.md` so the next video starts smarter." |
-| Skills for 4 agents | ➖ | It is a set of Claude Code skills. Other agents are not mentioned. |
+| Skills for 3 agents | ➖ | It is a set of Claude Code skills. Other agents are not mentioned. |
 | Demo without media | ○ | Not mentioned. |
 
 ## Screen recorder
@@ -108,7 +110,7 @@ Every cutmaster cell refers to this repository:
 | SRT captions | ✅ | Its file tree lists `edit/final.srt`. |
 | Pro-editor export | ○ | Not mentioned. |
 | Episode notes | ➖ | Script drafts and finals are stored in `_scripts/feedback/`, "which the agent uses in later scripts to learn how you correct it". That covers script writing, not editing. |
-| Skills for 4 agents | ○ | It hands work to "Claude Code or Codex". It does not describe skills for them. |
+| Skills for 3 agents | ○ | It hands work to "Claude Code or Codex". It does not describe skills for them. |
 | Demo without media | ○ | Not mentioned. |
 
 ## AI video agent
@@ -123,5 +125,5 @@ Every cutmaster cell refers to this repository:
 | SRT captions | ○ | Not mentioned. |
 | Pro-editor export | ○ | Not mentioned. |
 | Episode notes | ○ | Its file tree lists `storage/` as "Agent Memory". What it keeps is not described. |
-| Skills for 4 agents | ➖ | It includes skills for Claude Code. Other agents are not mentioned. |
+| Skills for 3 agents | ➖ | It includes skills for Claude Code. Other agents are not mentioned. |
 | Demo without media | ○ | It links to hosted demos (Hugging Face, ModelScope). It does not state that a demo runs locally without media. |

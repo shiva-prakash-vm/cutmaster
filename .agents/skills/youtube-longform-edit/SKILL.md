@@ -9,7 +9,7 @@ description: >-
 ---
 # Long-form YouTube edit (FFmpeg pipeline)
 
-The editing commands come from the `cutmaster` package. If `python -m cutmaster --help` fails, install it in a virtual environment and keep it active: `git clone https://github.com/shiva-prakash-vm/cutmaster.git && cd cutmaster && python3 -m venv .venv && source .venv/bin/activate && pip install -e ".[align]"`. FFmpeg must be on the `PATH`. Run the commands from the episode work folder; paths in the config resolve from the config file's folder. If Whisper is not installed, run `all` with `--skip-align`: everything runs except the SRT captions, and you should tell the user.
+The editing commands come from the `cutmaster` package. If `python -m cutmaster --help` fails, install it in a virtual environment and keep it active: `git clone https://github.com/shiva-prakash-vm/cutmaster.git && cd cutmaster && python3 -m venv .venv && source .venv/bin/activate && pip install -e .`. FFmpeg must be on the `PATH`. Run the commands from the episode work folder; paths in the config resolve from the config file's folder.
 
 Laws: story is king, audio leads and visuals follow, cuts stay invisible, and nothing is presented before it's verified.
 
@@ -23,7 +23,7 @@ Before anything else, read the episode notes: `python -m cutmaster notes list --
 
 ## 2. Master timeline
 1. The narration is the master track. Never cut, retime, rewrite or regenerate it unless the brief says to.
-2. Align the VO to the script with Whisper (`python -m cutmaster align --config <config>`) to get word timestamps, then map each script beat to a time range.
+2. Captions need a timed script, `alignment.json`, beside the config: `{"lines": [{"start": 0.3, "end": 2.7, "text": "Story comes first."}]}`, with times in seconds from the start of the narration. cutmaster does not transcribe. Use the one the user supplies (any transcription tool can export it), or write it from their script and their times. If there are no times, run `all` with `--no-captions`, and tell the user the SRT is missing. Never invent timings.
 3. Write the edit list as a cutmaster config (start from `examples/config.example.json` in the cutmaster repository; its clips and cut times are placeholders) and check it with `python -m cutmaster edl --config <config>`: place each animation clip on its matching beat, in the brief's order, and fill the remaining time with presenter footage.
 
 ## 3. Presenter coverage
@@ -43,7 +43,7 @@ Before anything else, read the episode notes: `python -m cutmaster notes list --
 
 ## 6. Render and QC
 1. Render the master with `python -m cutmaster render --config <config>` using H.264, crf 18, yuv420p, +faststart, at the brief's resolution.
-2. Generate an SRT from the alignment (`python -m cutmaster captions --config <config>`). Burn it in only if the brief asks for subtitles.
+2. Generate an SRT from the timed script (`python -m cutmaster captions --config <config>`). Burn it in only if the brief asks for subtitles.
 3. QC: run `python -m cutmaster qc --config <config>` (duration against the VO, freezedetect, loudness, black frames), then check stills at every cut and text beat.
 4. Make a 720p review proxy (crf 26, aac 128k, under 200 MB) and share it with the reviewer (a person, or a review tool that can watch video). Verify every note on real frames before acting, because reviewers misread. Fix the issue and re-render as v2, v3, and so on, keeping the earlier versions.
 

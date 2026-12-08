@@ -6,7 +6,7 @@ An episode is described by one JSON file. Start from [`examples/config.example.j
 
 | Part | What to change |
 | --- | --- |
-| `narration`, `script` | Paths to your voiceover and your script. |
+| `narration`, `alignment` | Paths to your voiceover and your timed script ([alignment.md](alignment.md)). |
 | `clips` | One entry per media file: a name you choose, its `path`, and its `kind`. Presenter clips need `family` and `framing`. |
 | `cuts` | Your edit list: when each shot starts (`t`), which clip it shows, and where to start inside it (`src_in`). Cut times must fit your narration. |
 | `end` | The narration length. The last cut runs until this time. |
@@ -19,7 +19,7 @@ An episode is described by one JSON file. Start from [`examples/config.example.j
 | Key | Default | Description |
 | --- | --- | --- |
 | `narration` | required | Path to the master audio track (WAV or any format FFmpeg reads). It is never cut or retimed. |
-| `script` | none | Plain text file, one beat per line. Used by `align` and `captions`. |
+| `alignment` | `alignment.json` | The timed script: lines with start and end times, used for the SRT captions. Relative to the config. See [alignment.md](alignment.md). |
 | `clips` | required | Map of clip name to clip settings. See below. |
 | `cuts` | required | Ordered list of cuts. See below. |
 | `end` | last cut's `t` | Time in seconds where the episode ends. |
@@ -36,9 +36,6 @@ An episode is described by one JSON file. Start from [`examples/config.example.j
 | `hold_max` | 1.6 | Longest allowed hold of a graphic's last frame, in seconds. |
 | `unique_animations` | `true` | Reject an edit list that uses the same graphic twice. |
 | `notes` | none | Markdown file of episode notes. `all` prints it first. See [notes.md](notes.md). |
-| `whisper_model` | `medium` | Whisper model for `align`. |
-| `language` | none | Language code passed to Whisper, for example `en`. |
-| `whisper_prompt` | empty | Optional prompt that biases Whisper toward names and terms. |
 
 ## Clips
 
@@ -75,7 +72,7 @@ Every command takes `--config`. Other options are listed by `python -m cutmaster
 
 | Command | Option | Description |
 | --- | --- | --- |
-| `all` | `--skip-align`, `--realign` | Never run Whisper, or run it even if `alignment.json` exists. |
+| `all` | `--no-captions` | Skip the captions step. Without it, `alignment.json` must exist. |
 | `all`, `render` | `--skip-proxy`, `--skip-upload` | Skip the proxy or the upload encode. |
 | `render` | `--only 2,3` | Re-render only these segments. |
 | `edl` | `--skip-probe` | Check the rules without reading media files. |

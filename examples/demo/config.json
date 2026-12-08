@@ -4,7 +4,7 @@
   "height": 720,
   "output_name": "demo",
   "narration": "src/narration.wav",
-  "script": "script.txt",
+  "alignment": "alignment.json",
   "work_dir": "build",
   "out_dir": "out",
   "notes": "episode_notes.md",
