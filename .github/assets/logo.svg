@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+<defs>
+  <linearGradient id="atg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#34343a"/><stop offset="1" stop-color="#141416"/>
+  </linearGradient>
+  <linearGradient id="ats" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#ffffff" stop-opacity=".16"/><stop offset="1" stop-color="#ffffff" stop-opacity=".02"/>
+  </linearGradient>
+</defs>
+<rect width="512" height="512" rx="116" fill="url(#atg)"/>
+<rect x="2.5" y="2.5" width="507" height="507" rx="113.5" fill="none" stroke="url(#ats)" stroke-width="5"/>
+<defs>
+  <linearGradient id="ac0" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfe0fb"/><stop offset="1" stop-color="#a6c4f6"/></linearGradient>
+  <linearGradient id="ac1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c4e9ee"/><stop offset="1" stop-color="#92d2dd"/></linearGradient>
+  <linearGradient id="ar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff5a50"/><stop offset="1" stop-color="#ff3b30"/></linearGradient>
+</defs>
+<rect x="84" y="204.0" width="157.0" height="104" rx="28" fill="url(#ac0)"/>
+<rect x="271.0" y="204.0" width="157.0" height="104" rx="28" fill="url(#ac1)"/>
+<rect x="245.0" y="126" width="22" height="302" rx="11.0" fill="url(#ar)"/>
+<rect x="221.0" y="84" width="70" height="56" rx="17" fill="url(#ar)"/>
+</svg>

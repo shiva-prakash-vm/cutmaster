@@ -1,3 +1,7 @@
+<p align="center">
+  <img src=".github/assets/logo.png" width="88" alt="cutmaster logo">
+</p>
+
 <h1 align="center">cutmaster</h1>
 
 <p align="center">
