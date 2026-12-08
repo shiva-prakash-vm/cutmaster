@@ -1,5 +1,7 @@
 # Use it as a Grok Bot
 
+This is the Grok Bot setup. For Claude Code, Codex and Antigravity, see [agents.md](agents.md).
+
 `grok-bot/` is a template for a Grok Bot that edits long-form YouTube episodes. The bot handles the conversation and the judgement calls. cutmaster does the cutting.
 
 ## What is in the template
@@ -7,8 +9,10 @@
 | File | Purpose |
 | --- | --- |
 | `grok-bot/profile.json` | The bot's name and persona: a veteran long-form editor. |
-| `grok-bot/skills/getting-started/SKILL.md` | First chat with a new owner. Asks about the channel, host, style, delivery specs and hard rules, then saves the answers. |
-| `grok-bot/skills/youtube-longform-edit/SKILL.md` | The full workflow: intake, master timeline, presenter coverage, animations, audio, render and QC, delivery. |
+| `.agents/skills/getting-started/SKILL.md` | First chat with a new owner. Asks about the channel, host, style, delivery specs and hard rules, then saves the answers. |
+| `.agents/skills/youtube-longform-edit/SKILL.md` | The full workflow: intake, master timeline, presenter coverage, animations, audio, render and QC, delivery. |
+
+The skills are shared with Claude Code, Codex and Antigravity, so they live in one place, `.agents/skills/`, not in `grok-bot/`. See [agents.md](agents.md).
 
 The persona holds four laws:
 
@@ -21,7 +25,7 @@ The persona holds four laws:
 
 1. Create a new Grok Bot.
 2. Paste the `description` from `grok-bot/profile.json` as the bot's persona.
-3. Add each skill by copying the folder's `SKILL.md` into the bot as a skill of the same name.
+3. Add each skill by copying the `SKILL.md` from `.agents/skills/<name>/` into the bot as a skill of the same name.
 4. Put cutmaster where the bot works. On that machine:
 
    ```

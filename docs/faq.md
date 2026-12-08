@@ -36,8 +36,11 @@ Not in this version. The master contains the narration only. Add music in your e
 **Which platforms does it run on?**
 It is developed and tested on Linux. It only needs Python and FFmpeg, so macOS should work. Windows is untested.
 
-**Can I use it without Grok Bot?**
-Yes. The Grok Bot template is optional. The `cutmaster` package is a normal command-line tool.
+**Can I use it without an AI agent?**
+Yes. The skills and `AGENTS.md` are optional. The `cutmaster` package is a normal command-line tool.
+
+**Which agents does it support?**
+Claude Code, Codex, Antigravity and Grok Bot, from the same skills. See [agents.md](agents.md).
 
 **Is the code safe to share?**
 The repository contains no real footage or audio. The demo media is generated on your machine and ignored by git.

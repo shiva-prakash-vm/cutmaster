@@ -15,7 +15,7 @@
   <a href="#how-it-compares">Compare</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#how-it-works">How it works</a> ·
-  <a href="#use-it-as-a-grok-bot">Use with Grok Bot</a> ·
+  <a href="#use-it-with-an-ai-agent">Use with an AI agent</a> ·
   <a href="docs/how-it-works.md">Docs</a>
 </p>
 
@@ -39,15 +39,15 @@ Two other add-on features:
 
 Checked on 8 December 2026 against each project's README.
 
-| | Fixed narration kept intact | Script / word alignment | Hard jump-cut adjacency rule | Loudness −14 LUFS | Freeze / black QC | SRT captions | Pro-editor export | Episode notes | Grok Bot skill | Demo without media |
+| | Fixed narration kept intact | Script / word alignment | Hard jump-cut adjacency rule | Loudness −14 LUFS | Freeze / black QC | SRT captions | Pro-editor export | Episode notes | Skills for 4 agents | Demo without media |
 |---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
 | **cutmaster** | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Silence cutter | ❌ | ○ | ○ | ○ | ○ | ○ | ✅ | ○ | ○ | ○ |
-| Transcript editor | ○ | ➖ | ○ | ✅ | ○ | ✅ | ✅ | ○ | ○ | ○ |
-| Agent toolkit | ○ | ○ | ○ | ✅ | ➖ | ➖ | ○ | ○ | ○ | ○ |
-| Editor skills | ○ | ➖ | ○ | ➖ | ○ | ○ | ➖ | ✅ | ○ | ○ |
+| Transcript editor | ○ | ➖ | ○ | ✅ | ○ | ✅ | ✅ | ○ | ➖ | ○ |
+| Agent toolkit | ○ | ○ | ○ | ✅ | ➖ | ➖ | ○ | ○ | ➖ | ○ |
+| Editor skills | ○ | ➖ | ○ | ➖ | ○ | ○ | ➖ | ✅ | ➖ | ○ |
 | Screen recorder | ○ | ➖ | ○ | ○ | ○ | ✅ | ○ | ➖ | ○ | ○ |
-| AI video agent | ❌ | ➖ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ |
+| AI video agent | ❌ | ➖ | ○ | ○ | ○ | ○ | ○ | ○ | ➖ | ○ |
 
 ✅ stated &nbsp;&nbsp; ➖ partly, or in a different form &nbsp;&nbsp; ❌ its stated purpose is the opposite &nbsp;&nbsp; ○ not stated in the README
 
@@ -116,16 +116,20 @@ No two consecutive presenter shots may share both camera family (front or side) 
   <img src=".github/assets/adjacency.png" width="640" alt="Left: two front-wide shots in a row, a jump cut. Right: front-wide, side-wide, then front-tight, which passes the rule.">
 </p>
 
-## Use it as a Grok Bot
+## Use it with an AI agent
 
-The CLI is a normal command-line tool, so you can use cutmaster without any bot. If you want a bot to run it, `grok-bot/` holds a ready-made editor persona and two skills: one to onboard a channel, one to run the edit end to end.
+The CLI is a normal command-line tool, so you can use cutmaster without any agent. If you want an agent to run it, this repository carries the instructions: an [`AGENTS.md`](AGENTS.md) with the editor persona and rules, and two skills, one to onboard a channel and one to run the edit end to end. The same skills work in **Claude Code**, **Codex**, **Antigravity** and **Grok Bot**. They live once, in `.agents/skills/`, in the open Agent Skills format.
 
-1. Create a Grok Bot and paste in the persona from `grok-bot/profile.json`.
-2. Add the skills in `grok-bot/skills/` (`getting-started` and `youtube-longform-edit`).
-3. Make sure `cutmaster` is installed on the machine where the bot works.
-4. Start a chat. The bot asks about your channel, then cuts episodes with the pipeline above.
+| Tool | Setup | Then |
+| --- | --- | --- |
+| Claude Code | Open the repository. `CLAUDE.md` imports `AGENTS.md`, and `.claude/skills/` links to the skills. | Run `/youtube-longform-edit`. |
+| Codex | Open the repository. It reads `AGENTS.md` and `.agents/skills/`. | Type `$youtube-longform-edit`. |
+| Antigravity | Open the repository. It reads `AGENTS.md` and `.agents/skills/`. | Type `/youtube-longform-edit`. |
+| Grok Bot | Paste the persona from `grok-bot/profile.json` and add the two skills. | Start a chat. |
 
-Details: [docs/grok-bot.md](docs/grok-bot.md).
+Install cutmaster where the agent works (`pip install -e ".[align]"`, plus FFmpeg). To use the skills from another folder, run `python scripts/install_skills.py --tool claude|codex|antigravity`. The agent reads the episode notes first, keeps the narration intact, applies the adjacency rule, and does not hand over a render until QC passes.
+
+Details: [docs/agents.md](docs/agents.md) and [docs/grok-bot.md](docs/grok-bot.md).
 
 ## Configuration
 

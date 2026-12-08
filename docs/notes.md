@@ -1,6 +1,6 @@
 # Episode notes
 
-Notes are how an episode teaches the next one. Record what a reviewer said, what you would change, and what you prefer. The next run prints them first, so whoever edits, whether a person or a Grok Bot, starts from them.
+Notes are how an episode teaches the next one. Record what a reviewer said, what you would change, and what you prefer. The next run prints them first, so whoever edits, whether a person or an AI agent, starts from them.
 
 ## Use
 
@@ -41,7 +41,7 @@ Set the key in the config:
 { "notes": "episode_notes.md" }
 ```
 
-Then `python -m cutmaster all` prints the notes before the first step, followed by a reminder to apply them. The same notes are written to `build/run_report.json` with the step results, the output files and the QC outcome, so a Grok Bot can read them from one place.
+Then `python -m cutmaster all` prints the notes before the first step, followed by a reminder to apply them. The same notes are written to `build/run_report.json` with the step results, the output files and the QC outcome, so an agent can read them from one place.
 
 cutmaster does not interpret the notes or change the edit because of them. They are for the editor to apply. Notes are plain text on your disk, and nothing is sent anywhere.
 

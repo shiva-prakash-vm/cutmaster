@@ -1,7 +1,7 @@
 """Episode notes: a plain Markdown file of lessons, feedback and preferences.
 
 The file is the memory between episodes. Add a line after a review, and the
-next `all` run prints it so an editor, or a Grok Bot, can apply it.
+next `all` run prints it so an editor, or an AI agent, can apply it.
 
     python -m cutmaster notes add "Hold wide shots 2s longer after a graphic" --tag pacing
     python -m cutmaster notes list

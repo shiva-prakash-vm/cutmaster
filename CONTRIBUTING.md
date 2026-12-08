@@ -21,13 +21,17 @@ python examples/make_demo.py
 python -m cutmaster all --config examples/demo/config.json
 ```
 
-Then run the unit tests with `python -m unittest discover -s tests`. A good change leaves the demo ending in `QC passed` and the tests green. If you touch a command's options, run `python -m cutmaster <command> --help` and keep the docs in `docs/` in step.
+Then run the unit tests with `python -m unittest discover -s tests`. They also check that the agent skills in `.agents/skills/` stay valid for every tool. A good change leaves the demo ending in `QC passed` and the tests green. If you touch a command's options, run `python -m cutmaster <command> --help` and keep the docs in `docs/` in step.
 
 ## Pull requests
 
 - Keep each pull request to one idea, and say what you ran to check it.
 - Match the existing style: standard library only, type hints, short functions.
 - Never commit real footage, audio, or personal content. Test media must be generated with FFmpeg, as `examples/make_demo.py` does.
+
+## Agent skills
+
+The skills in `.agents/skills/` are the only copy. `.claude/skills/` holds symlinks to them, and `grok-bot/` holds only the persona. Edit the skills in `.agents/skills/`, and see [docs/agents.md](docs/agents.md) for how each tool finds them.
 
 ## README images
 
